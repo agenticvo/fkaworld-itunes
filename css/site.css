@@ -51,6 +51,8 @@ img{display:block}
 #views{right:137px;top:28px;height:17px;display:flex;border:1px solid #5a5a5a;border-radius:3px;background:#5a5a5a;gap:1px;overflow:hidden;box-shadow:0 1px #ffffff80}
 #views button{width:20px;display:grid;place-items:center;background:linear-gradient(#fdfdfd,#e6e6e6 50%,#c2c2c2)}
 #views button:first-child{width:21px}
+#views button:disabled{pointer-events:none}
+#views button:disabled img{opacity:.35}
 #views button[aria-pressed=true]{background:linear-gradient(#565656,#757575 40%,#8c8c8c);box-shadow:inset 0 1px 2px #0006}
 #views [aria-pressed=true] img{filter:brightness(0) invert(1)}
 #search{right:18px;top:28px;width:107px;height:17px;border-radius:9px;background:#fff;box-shadow:inset 0 1px 1.5px #000000a6,inset 0 0 0 1px #0000002e,0 1px #ffffff73;display:flex;align-items:center;padding:0 7px 0 4px;gap:3px}
@@ -90,6 +92,10 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 /* playlists: name field and drop target */
 #ren{flex:1;height:14px;padding:0 2px;background:#fff;color:var(--ink);font-weight:400;text-shadow:none;border:1px solid #5b7fc0;user-select:text;-webkit-user-select:text}#ren:focus-visible{outline:0}
 #side .it.drop{background:var(--mark);color:#fff;text-shadow:none}
+/* the row that follows the mouse while it is dragged */
+#ghost{position:absolute;z-index:40;pointer-events:none;opacity:.35}
+/* where a dragged song will go in the playlist */
+#ins{position:absolute;left:0;width:max(100%,var(--tw));height:2px;background:#222;pointer-events:none}
 .it .tri{position:absolute;left:18px}
 .it[aria-current=true]{color:#fff;font-weight:700;text-shadow:0 1px 1px #35456b99;background:linear-gradient(#a1b0d1,#8b9bc1 50%,#6f80ae);box-shadow:inset 0 1px #93a2c2,inset 0 -1px #6a7a9f}
 #side p{margin:0;padding:0 8px 0 26px;color:#5d6880}
