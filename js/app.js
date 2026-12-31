@@ -176,7 +176,7 @@ const place=()=>$('win').style.translate=pos.map(v=>Math.round(v)+'px').join(' '
 /* clientWidth, not innerWidth: on phones innerWidth grows with overflowing content */
 function fit(){const{clientWidth:W,clientHeight:H}=document.documentElement,nar=W<700||H<500&&matchMedia('(pointer:coarse)').matches,st=document.documentElement.style;
  document.body.classList.toggle('nar',nar);document.body.classList.toggle('max',big&&!nar);
- const s=nar?1.5:Math.max(1,Math.min(1.75,Math.floor(Math.min(W*.82/650,H*.84/419)*20)/20));
+ const s=nar?Math.min(1.5,W/240):Math.max(1,Math.min(1.75,Math.floor(Math.min(W*.82/650,H*.84/419)*20)/20));
  st.setProperty('--s',s);
  st.setProperty('--w',nar?W/s+'px':big?W/s+'px':'650px');st.setProperty('--h',nar?H/s+'px':big?H/s+'px':'419px');
  pos=[0,0];place();list()}
