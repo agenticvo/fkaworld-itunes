@@ -74,7 +74,7 @@ const SOCIAL=[
 /* hide:1 keeps a section out of the sidebar; delete it to bring the section back. only:'phone' or only:'desk' shows it just there */
 const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
- {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitergespräch.docx','doc',{url:'https://asapvo.vercel.app/'}]]},
+ {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitergespräch.docx','doc',{url:'/dokumente/mitarbeitergespraech/'}]]},
  {h:'LINKS',items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'SOCIAL MEDIA',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'GERÄTE',hide:1,fold:1,open:1,items:[['dev',"VO's Player",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
