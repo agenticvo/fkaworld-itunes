@@ -7,7 +7,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step. Keep it that way un
 - `index.html`: markup of the window
 - `css/site.css`: all styles. The last `:root` block holds `--lcd` (strength of the old-LCD effect, 0.8 chosen by VO)
 - `js/data.js`: releases, links and sidebar. **Content changes happen here.**
-- `js/icons.js`: icons as inline SVG, our own drawings (no brand logos)
+- `js/icons.js`: icons as inline SVG, our own drawings (no brand logos; exception: Instagram follows its old camera icon, wished by VO)
 - `js/app.js`: views, sorting, search, player display, menus, window
 - `covers/`: 480 px JPGs, named by the cover slug in `data.js`
 - `serve.py`: local test server
