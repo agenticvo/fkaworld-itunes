@@ -129,6 +129,9 @@ function run(l){const t=l.firstChild,w=t.getBoundingClientRect().width,d=w-l.get
 const runSize=new ResizeObserver(es=>new Set(es.map(e=>e.target.closest('#l1,#l3'))).forEach(run));
 for(const l of[$('l1'),$('l3')]){l.innerHTML='<span></span>';runSize.observe(l);runSize.observe(l.firstChild)}
 const line=(l,x)=>{const t=l.firstChild;if(t.textContent!=x){t.textContent=x;run(l)}};
+/* browser tab while a song plays, like Spotify (VO): "Reder • VO, SEELE". Guests move from "(Feat. ...)" to the artists. Otherwise the page's own title */
+const TITLE=document.title,FEAT=/ \(Feat\. ([^)]+)\)/;
+const tab=t=>[t.name.replace(FEAT,''),[...t.artist.split(' & '),t.name.match(FEAT)?.[1]].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
 function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);
  line($('l1'),P?play.t.name:'');
  line($('l3'),P?[play.t.artist,play.t.album].filter(Boolean).join(' – '):'');
@@ -137,7 +140,7 @@ function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
  $('bar').hidden=$('lm').hidden=!F;
  /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
- const on=F&&!au.paused;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe')}}
+ const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe')}}
 const all=()=>{srcView();side();head();list();lcd()};
 const refresh=()=>{pane&&side();list();lcd()};
 
