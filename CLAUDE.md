@@ -47,7 +47,7 @@ song links need `/song/...` to answer with `index.html`, and seeking needs parti
 
 ## Song links
 Format `/song/<slug>`, e.g. `fka.world/song/phone-off`. Slugs are made from the title in `data.js`; if a title exists twice, the newest release gets the plain link, older ones `-2`, `-3`.
-The address changes when a song starts. A link opens with the song ready but paused, browsers do not allow sound before a click.
+The address changes when a song starts, the tab title always stays `VO & SEELE – FKA.WORLD` (VO). A link opens with the song ready but paused, browsers do not allow sound before a click.
 
 ## Next steps
 1. Song pages for phones: VO builds them separately, NOT in the retro design (a retro draft was rejected).

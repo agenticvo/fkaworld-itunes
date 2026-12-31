@@ -117,7 +117,7 @@ const refresh=()=>{pane&&side();list();lcd()};
 /* One <audio> element. play.t is the song in the display; songs without a file only show their Bandcamp link */
 const see=t=>$('r'+t.id)?.scrollIntoView({block:'nearest'});
 const link=t=>t?'/song/'+t.slug:'/';
-const address=t=>{history.replaceState(null,'',link(t));document.title=t?`${t.name} – fka.world`:'fka.world'};
+const address=t=>history.replaceState(null,'',link(t));
 /* quiet: only put the song into the display, without selecting it or changing the address */
 function load(t,quiet){play=t?{t}:null;if(t&&!quiet)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
