@@ -14,13 +14,11 @@ function setCols(){const c=['n',...cols()],s=$('list').style;s.setProperty('--co
  s.setProperty('--cw',W.cover+'px');s.setProperty('--tw',c.reduce((a,k)=>a+(W[k]||90),0)+'px')}
 const cmp=(a,b,k)=>typeof a[k]=='string'?a[k].localeCompare(b[k],'de'):a[k]-b[k];
 /* ---------- MEMORY ---------- */
-/* Kept in the visitor's browser: playlists, unticked songs, folded sections, view, last played song with its position.
-   Not kept on purpose (VO): columns, sorting and the last page; everybody starts at Musik */
+/* Kept in the visitor's browser: playlists, unticked songs, folded sections, view.
+   Not kept on purpose (VO): the last song, columns, sorting and the last page; everybody starts at Musik with an empty LCD */
 const put=(k,v)=>{try{localStorage.setItem('fka-'+k,JSON.stringify(v))}catch{}};
 const got=k=>{try{return JSON.parse(localStorage.getItem('fka-'+k))}catch{return null}};
 const keepOff=()=>put('off',tracks.filter(t=>!t.on).map(key)),keepShut=()=>put('shut',SIDE.filter(g=>g.fold&&!g.hide&&!g.open).map(g=>g.h));
-let lastAt=0;
-const keepLast=()=>{if(!play?.t.file||!au.duration||!au.played.length)return;lastAt=Date.now();put('last',{k:key(play.t),p:au.duration-au.currentTime<3?0:Math.floor(au.currentTime)})};
 
 /* ---------- PLAYLISTS ---------- */
 /* the visitor's own playlists, kept in their browser: {id, name, t: song keys in order}. A key is cover slug / track number */
@@ -87,7 +85,7 @@ function flowGo(i){i=Math.max(0,Math.min(cf.a.length-1,i));const t=cf.a[i];if(!t
  flowRun()}
 $('fbar').oninput=()=>flowGo(+$('fbar').value);
 $('flow').onkeydown=e=>{const k={ArrowLeft:cf.t-1,ArrowRight:cf.t+1,Home:0,End:cf.a.length-1}[e.key];
- if(k!=null)flowGo(k);else if(e.key=='Enter')start(cf.a[cf.t]);else if(e.key==' ')toggle();else return;e.preventDefault()};
+ if(k!=null)flowGo(k);else if(e.key=='Enter')start(cf.a[cf.t]);else return;e.preventDefault()};
 let wheel=0,wheelAt=0;
 $('flow').addEventListener('wheel',e=>{e.preventDefault();if(e.timeStamp-wheelAt>250)wheel=0;wheelAt=e.timeStamp;
  wheel+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?33:1);const n=Math.trunc(wheel/50);if(n){wheel-=n*50;flowGo(cf.t+Math.max(-3,Math.min(3,n)))}},{passive:false});
@@ -114,7 +112,7 @@ for(const l of[$('l1'),$('l3')]){l.innerHTML='<span></span>';runSize.observe(l);
 const line=(l,x)=>{const t=l.firstChild;if(t.textContent!=x){t.textContent=x;run(l)}};
 function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);
  line($('l1'),P?play.t.name:'');
- line($('l3'),P?`${play.t.artist} – ${play.t.album}`:'');
+ line($('l3'),P?[play.t.artist,play.t.album].filter(Boolean).join(' – '):'');
  $('t0').textContent=F?mm(au.currentTime):'';$('t1').textContent=F?'-'+mm(Math.max(0,dur()-au.currentTime)):'';
  $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url)$('bc').href=play.t.url;
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
@@ -127,12 +125,11 @@ const refresh=()=>{pane&&side();list();lcd()};
 /* ---------- ACTIONS ---------- */
 /* One <audio> element. play.t is the song in the display; songs without a file only show their Bandcamp link */
 const see=t=>$('r'+t.id)?.scrollIntoView({block:'nearest'});
-const link=t=>t?'/song/'+t.slug:'/';
+const link=t=>t?'/#/'+t.slug:'/';
 const address=t=>history.replaceState(null,'',link(t));
-/* quiet: only put the song into the display, without selecting it or changing the address */
-function load(t,quiet){play=t?{t}:null;if(t&&!quiet)sel=t;
+function load(t){play=t?{t}:null;if(t)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
- if(!quiet)address(t);
+ address(t);
  if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,sizes:'480x480',type:'image/jpeg'}]}):null}
 const go2=()=>au.play().catch(()=>lcd());
 /* a song chosen by hand starts a new shuffle round */
@@ -158,8 +155,8 @@ function step(d,auto){if(d<0&&play?.t.file&&au.currentTime>3){au.currentTime=0;r
  const V=view().filter(t=>t.on&&t.file||t==play?.t);if(!V.length)return;const i=V.indexOf(play?.t);
  start(V[i<0?0:(i+d+V.length)%V.length])}
 au.preload='metadata';
-au.ondurationchange=()=>lcd();au.ontimeupdate=()=>{lcd();if(!au.paused&&Date.now()-lastAt>3000)keepLast()};
-au.onplay=()=>{address(play?.t);lcd()};au.onpause=()=>{keepLast();lcd()};addEventListener('pagehide',keepLast);
+au.ondurationchange=()=>lcd();au.ontimeupdate=()=>lcd();
+au.onplay=()=>{address(play?.t);lcd()};au.onpause=()=>lcd();
 /* rep: 0 = off, 1 = the whole list, 2 = just this song */
 au.onended=()=>{if(rep==2){au.currentTime=0;return go2()}
  const V=view().filter(t=>t.on&&t.file);if(shuf?!step(1,true):!rep&&V.at(-1)==play?.t){load(null);refresh()}else if(!shuf)step(1)};
@@ -183,7 +180,7 @@ const useView=(a,f)=>{albums=a;flow=f;$('vl').setAttribute('aria-pressed',!a&&!f
 const srcView=()=>{if(src==viewSrc)return;viewSrc=src;useView(...mine()?[false,false]:libView)};
 const setView=(a,f=false)=>{useView(a,f);if(!mine()){libView=[a,f];put('view',f?'flow':a?'album':'list')}$('body').scrollTop=0;head();list();sel&&see(sel)};
 $('vl').onclick=()=>setView(false);$('va').onclick=()=>setView(true);$('vf').onclick=()=>setView(false,true);
-const goCur=()=>{const t=play?.t;if(t){src='music';sel=t;$('q').value='';all();see(t)}};
+const goCur=()=>{const t=play?.t;if(t){src=homeOf(t);sel=t;$('q').value='';all();see(t)}};
 $('body').onscroll=()=>$('head').scrollLeft=$('body').scrollLeft;
 /* drag a column edge to resize, drag a column title to move it */
 let colMoved=false;
@@ -236,7 +233,7 @@ $('body').onclick=e=>{if(dragged){dragged=false;return}if(document.body.classLis
 $('body').onkeydown=e=>{const l=mine();if(l&&sel&&DEL(e)){e.preventDefault();const V=view(),i=V.indexOf(sel);if(i<0)return;l.t=l.t.filter(k=>k!=key(sel));keep();sel=V[i+1]||V[i-1]||null;return refresh()}
  const V=view(),i=V.indexOf(sel),d={ArrowDown:1,ArrowUp:-1}[e.key];
  if(d){sel=V[Math.max(0,Math.min(V.length-1,i+d))]||null;refresh();sel&&see(sel)}
- else if(e.key=='Enter')start(sel);else if(e.key==' ')toggle();else return;e.preventDefault()};
+ else if(e.key=='Enter')start(sel);else return;e.preventDefault()};
 
 /* menus */
 const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);keepOff();list()};
@@ -246,13 +243,20 @@ const MENU={Datei:[['Fenster schließen',null]],
  Darstellung:[['Als Liste',()=>setView(false)],['Als Alben',()=>setView(true)],['Als Cover Flow',()=>setView(false,true)],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]],
  Links:LINKS,
  Erweitert:[['Nach Erscheinung sortieren',()=>{sort='id';dir=1;head();list()}]],
- Hilfe:[['Doppelklick auf einen Titel spielt ihn ab',()=>{}],['Info',()=>about(true)]]};
+ Hilfe:[...['Doppelklick auf einen Titel: abspielen','Leertaste: Wiedergabe / Pause','Pfeil links / rechts: vorheriger / nächster Titel','Pfeil links / rechts in Cover Flow: Alben durchblättern','Titel auf eine Wiedergabeliste ziehen: hinzufügen','Doppelklick auf eine Wiedergabeliste: umbenennen'].map(l=>[l,()=>{}]),['Info',()=>about(true)]]};
 $('menus').innerHTML=Object.keys(MENU).map(m=>`<button data-m="${m}" aria-haspopup="true" aria-expanded="false"><u>${m[0]}</u>${m.slice(1)}</button>`).join('');
 let pop=null;const shut=()=>{pop?.remove();pop=null;document.querySelectorAll('#menus>button').forEach(b=>b.setAttribute('aria-expanded',false))};
 const open=b=>{shut();pop=document.createElement('div');pop.id='pop';pop.style.left=b.offsetLeft+2+'px';pop.style.top='18px';MENU[b.dataset.m].forEach(([l,f])=>{const link=typeof f=='string',x=document.createElement(link?'a':'button');x.textContent=l;if(link){x.href=f;x.target='_blank';x.rel='noopener'}x.disabled=!f;x.onclick=()=>{setTimeout(shut);link||f()};pop.append(x)});$('win').append(pop);b.setAttribute('aria-expanded',true)};
 $('menus').onclick=e=>{const b=e.target.closest('button');if(b)b.ariaExpanded=='true'?shut():open(b)};
 $('menus').onmouseover=e=>{const b=e.target.closest('button');if(pop&&b&&b.ariaExpanded!='true')open(b)};
 addEventListener('pointerdown',e=>{if(pop&&!e.target.closest('#pop,#menus'))shut()});
+/* everywhere (VO): space = play/pause, left/right = previous/next song. Not while typing, in an open menu or pop-up.
+   In Cover Flow left/right browse the covers instead (its own handler comes first) */
+const KEYS={' ':toggle,ArrowLeft:()=>step(-1),ArrowRight:()=>step(1)};
+const forKeys=e=>KEYS[e.key]&&!e.defaultPrevented&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!pop&&!$('about')&&!isNar()&&!e.target.closest?.('input[type=text]');
+addEventListener('keydown',e=>{if(!forKeys(e))return;e.preventDefault();if(!e.repeat)KEYS[e.key]()});
+/* a button that still has the focus must not be pressed by space as well */
+addEventListener('keyup',e=>{if(e.key==' '&&forKeys(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
 
 /* Hilfe > Info: bio and social media, which phones show in the sidebar instead */
@@ -275,15 +279,17 @@ function fit(){const{clientWidth:W,clientHeight:H}=document.documentElement,nar=
 /* minimize and close are there for the looks only (VO), just maximize works */
 $('wmax').onclick=()=>{big=!big;fit()};$('lib').onclick=()=>document.body.classList.toggle('lib');
 addEventListener('resize',fit);
-/* fka.world/song/phone-off opens with that song ready; browsers only allow sound after a click */
-{const s=location.pathname.match(/^\/song\/([^/]+)/)?.[1],t=s&&tracks.find(t=>t.slug==s.toLowerCase());if(t)load(t);else if(s)load(null)}
-/* what the browser remembers from the last visit; a song link wins over the last song */
-{const off=got('off'),shut=got('shut'),v=got('view'),last=got('last'),t=last&&tracks.find(t=>key(t)==last.k);
+/* fka.world/#/single/phone-off opens with that song ready; browsers only allow sound after a click */
+const linked=()=>{const h=location.hash.match(/^#\/(.+?)\/?$/)?.[1].toLowerCase();return h?tracks.find(t=>t.slug==h)||null:undefined};
+/* reloading the page empties the LCD again, although the address still names the last song (VO) */
+{const t=performance.getEntriesByType('navigation')[0]?.type=='reload'?null:linked();if(t){load(t);src=homeOf(t)}else if(t===null)load(null)}
+/* a link pasted into the open page only changes the part after #, the browser does not reload */
+addEventListener('hashchange',()=>{const t=linked();if(!t)return address(play?.t);if(t==play?.t)return;load(t);src=homeOf(t);$('q').value='';all();see(t)});
+/* what the browser remembers from the last visit */
+{const off=got('off'),shut=got('shut'),v=got('view');
  if(Array.isArray(off))tracks.forEach(t=>t.on=!off.includes(key(t)));
  if(Array.isArray(shut))SIDE.forEach(g=>{if(g.fold)g.open=!shut.includes(g.h)});
- side();head();fit();if(v=='list'||v=='flow')setView(false,v=='flow');
- if(t?.file&&!play&&!isNar())load(t,true);
- if(t&&play?.t==t&&last.p>0)au.addEventListener('loadedmetadata',()=>{if(play?.t==t&&au.currentTime<1)au.currentTime=last.p},{once:true})}
+ side();head();fit();if(v=='list'||v=='flow')setView(false,v=='flow');}
 lcd();if(sel)see(sel);
 
 /* keeps the LCD pixel grid aligned to real screen pixels */

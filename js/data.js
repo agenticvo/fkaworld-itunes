@@ -28,6 +28,8 @@ const RELEASES=[
  ['O.M.A.M.Y.U.A.Y.A.B. (od)',Y,2017,'omamyuayab-od',[['Intro','2:58','intro-2'],['Reder','2:36','reder-2'],['Wrung Leann 2000','4:22','wrung-leann-2000-2'],['Selectahoe','2:15','selectahoe-2'],['R.F.Y.L.','2:20','r-f-y-l-2'],['Weni Zit Ha','4:04','weni-zit-ha-2'],['dontlookatmesofunny','1:08','dontlookatmesofunny-2'],['Schuss Pt. I','1:57','schuss-pt-i-2'],['onlymakingartmakesudj','1:08','onlymakingartmakesudj-2'],['Schuss Pt. II','3:27','schuss-pt-ii-2'],['Dr Kaku','1:51','dr-kaku-2'],['Demi','3:13','demi-2'],['Ke (Feat. Jonny Bunko)','5:33','ke-feat-jonny-bunko-2'],['Outro','4:03','outro-2'],['Minus 3','2:25','minus-3'],['Reder (Instrumental)','2:33','reder-instrumental'],['Wrung Leann 2000 (Instrumental)','4:22','wrung-leann-2000-instrumental'],['Selectahoe (Instrumental)','2:15','selectahoe-instrumental'],['R.F.Y.L. (Instrumental)','2:21','r-f-y-l-instrumental'],['Weni Zit Ha (Instrumental)','4:03','weni-zit-ha-instrumental'],['Schuss Pt. I (Instrumental)','1:56','schuss-pt-i-instrumental'],['Schuss Pt. II (Instrumental)','3:27','schuss-pt-ii-instrumental'],['Dr Kaku (Instrumental)','1:51','dr-kaku-instrumental'],['Demi (Instrumental)','3:13','demi-instrumental'],['Ke (Instrumental)','5:33','ke-instrumental'],['Minus 3 (Instrumental)','2:25','minus-3-instrumental']]],
  ['Only Making Art Makes You Unfunny And Your Art Bad',Y,2016,'only-making-art',[['Intro','1:07','intro'],['Reder','2:33','reder'],['Wrung Leann 2000','4:25','wrung-leann-2000'],['Selectahoe','1:50','selectahoe'],['R.F.Y.L.','2:24','r-f-y-l'],['Weni Zit Ha','3:37','weni-zit-ha'],['dontlookatmesofunny','1:35','dontlookatmesofunny'],['Schuss Pt. I','2:10','schuss-pt-i'],['onlymakingartmakesudj','1:02','onlymakingartmakesudj'],['Schuss Pt. II','3:05','schuss-pt-ii'],['Dr Kaku','1:51','dr-kaku'],['Demi','3:15','demi'],['Ke (Feat. Jonny Bunko)','5:03','ke-feat-jonny-bunko'],['Outro','3:56','outro']]],
  ['Weni Zit Ha',Y,2016,'weni-zit-ha',[['Weni Zit Ha','4:04','weni-zit-ha-3'],['Weni Zit Ha (Instrumental)','4:03','weni-zit-ha-instrumental-3']]],
+ ['Wrung Leann 2000',Y,2016,'wrung-leann-2000',[['Wrung Leann 2000','4:22','wrung-leann-2000-2']]],
+ ['Reder',Y,2016,'reder',[['Reder','2:36','reder-2']]],
  ['WAUD','DONNIE DARKSOME',2016,'waud',[['INTRO','1:49','intro'],['SÄG','4:09','s-g'],['RUÄ','3:57','ru'],['AUT','4:51','aut'],['GEBÜSCH','4:30','geb-sch'],['WAUD','4:27','waud'],['VILECH','4:43','vilech'],['OUTRO','2:05','outro']],'Experimental',DD],
  ['CUMPILATION','AL¥X VANCE BITCH',2015,'cumpilation',[
   ['Smarthoes (Daybreak Version)','3:27','smarthoes-daybreak-version'],
@@ -50,17 +52,24 @@ const RELEASES=[
   ['Rom Di Prisco - Need For Speed II Main Menu (AL¥X VANCE BITCH Remix) - Eurodance Edit','2:40','rom-di-prisco-need-for-speed-ii-main-menu-al-x-vance-bitch-remix-eurodance-edit'],
   ['Voodoo & Serano - Slide To The Vibe (AL¥X VANCE BITCH Remix) - Main Track','3:02','voodoo-serano-slide-to-the-vibe-al-x-vance-bitch-remix-main-track'],
   ['Voodoo & Serano - Slide To The Vibe (AL¥X VANCE BITCH Remix) - Tropical Cheerleader Audition','5:50','voodoo-serano-slide-to-the-vibe-al-x-vance-bitch-remix-tropical-cheerleader-audition'],
-  ['Rappers Are Cumming Feat. Donnie Darksome (Demo Version) (Instrumental)','4:18','rappers-are-cumming-feat-donnie-darksome-demo-version-instrumental']],'Electronic',AV]];
+  ['Rappers Are Cumming Feat. Donnie Darksome (Demo Version) (Instrumental)','4:18','rappers-are-cumming-feat-donnie-darksome-demo-version-instrumental']],'Electronic',AV],
+ /* easter eggs at the very bottom: just files, so the title is the file name and what is not known stays empty (VO).
+    The last one is their first track */
+ ['','','','schuss-demo',[['Schuss Demo (152kbit_Opus).ogg','3:22']],''],
+ ['','',2015,'unreleased',[['LEAM ISCH AUES.mp3','4:36']],'']];
 /* releases with MP3s in audio/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
-const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation'];
+const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo'];
+/* of those, the ones that are .ogg instead of .mp3 */
+const OGG=['schuss-demo'];
 /* singles that play the album's file: cover slug of the single -> file */
-const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02'};
+const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02','wrung-leann-2000':'omamyuayab-od/03','reder':'omamyuayab-od/02'};
 const tracks=[];
-RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],rel)=>songs.forEach(([name,time,slug],i)=>tracks.push({id:tracks.length+1,rel,n:i+1,name,time,sec:time.split(':').reduce((a,b)=>a*60+ +b,0),artist,album,year,genre,cover:`covers/${cover}.jpg`,url:`${base}/track/${slug}`,single:songs.length==1||album=='Weni Zit Ha',on:true,
- file:AUDIO.includes(cover)?`audio/${cover}/${String(i+1).padStart(2,'0')}.mp3`:SAME[cover]?`audio/${SAME[cover]}.mp3`:''})));
-/* song links: fka.world/song/phone-off. If a name exists twice, the newest release gets the plain link, the others -2, -3 */
-{const seen={};tracks.forEach(t=>{const s=t.name.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- seen[s]=(seen[s]||0)+1;t.slug=seen[s]>1?s+'-'+seen[s]:s})}
+RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],rel)=>songs.forEach(([name,time,slug],i)=>tracks.push({id:tracks.length+1,rel,n:i+1,name,time,sec:time.split(':').reduce((a,b)=>a*60+ +b,0),artist,album,year,genre,cover:`covers/${cover}.jpg`,url:slug?`${base}/track/${slug}`:base,single:songs.length==1&&album!=''||album=='Weni Zit Ha',on:true,
+ file:AUDIO.includes(cover)?`audio/${cover}/${String(i+1).padStart(2,'0')}.${OGG.includes(cover)?'ogg':'mp3'}`:SAME[cover]?`audio/${SAME[cover]}.mp3`:''})));
+/* song links (VO): fka.world/#/gloub-nid-aus/phone-off, singles fka.world/#/single/phone-off. Never numbered:
+   a title may exist only once per album, and only once among the singles */
+const plain=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+tracks.forEach(t=>t.slug=(t.single?'single/':t.album&&plain(t.album)+'/')+plain(t.name.replace(/\.(mp3|ogg)$/,'')));
 const relOf=t=>RELEASES.findIndex(r=>r[0]==t);
 const LINKS=[
  ['Spotify','https://open.spotify.com/artist/0cov2eK8LSsUSYS1qZYFkT','lspot'],
@@ -77,11 +86,14 @@ const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
  {h:'INFO',only:'phone',text:BIO,items:[]},
  {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}]]},
- {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"SEELE'S iPod Touch",'touch',{tri:1,ej:1}],['classic',"VO's iPod Classic",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
+ {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"Donnie's iPod Touch",'touch',{tri:1,ej:1}],['classic','iPod Classic (64GB)','player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
  /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
  {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
  {h:'LINKS',fold:1,open:1,items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'SOCIAL MEDIA',only:'phone',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
+/* these artists are only on an iPod, not in Musik and so not in its shuffle either (VO). homeOf: where a song is found */
+const PODS={'DONNIE DARKSOME':'touch','AL¥X VANCE BITCH':'classic'};
+const homeOf=t=>PODS[t.artist]||'music';
 /* what each sidebar item shows; anything not listed is empty */
-const SHOW={music:()=>true,cd:t=>t.rel==relOf('GLOUB NID AUS'),radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};
+const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

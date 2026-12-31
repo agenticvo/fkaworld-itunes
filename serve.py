@@ -1,13 +1,11 @@
 """Local test server: python serve.py, then open http://localhost:8123
-Does two things the web host must do too: /song/... shows index.html, and MP3s can be read in parts (needed for seeking)."""
+Does two things the web host must do too: wrong addresses show 404.html, and MP3s can be read in parts (needed for seeking)."""
 import os, re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         self.left = None
-        if re.match(r'/song/[^/.]+/?$', self.path.split('?')[0]):
-            self.path = '/index.html'
         m = re.match(r'bytes=(\d+)-(\d*)$', self.headers.get('Range', ''))
         path = self.translate_path(self.path)
         if not m or not os.path.isfile(path):
@@ -26,6 +24,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(self.left))
         self.end_headers()
         return f
+
+    def send_error(self, code, message=None, explain=None):
+        if code != 404:
+            return super().send_error(code, message, explain)
+        with open('404.html', 'rb') as f:
+            page = f.read()
+        self.send_response(404)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(page)))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(page)
 
     def end_headers(self):
         self.send_header('Accept-Ranges', 'bytes')

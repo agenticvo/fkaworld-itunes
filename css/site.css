@@ -81,11 +81,13 @@ img{display:block}
 .it{display:flex;align-items:center;width:100%;height:16px;padding:0 4px 0 26px;gap:3px;text-align:left;position:relative}
 .it{color:inherit;text-decoration:none}a.it:hover span{text-decoration:underline}a.it>:last-child{opacity:.55}#side a.it span{flex:0 1 auto}
 .it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:16px}
+/* a bit more room before the eject button, so that "Donnie's iPod Touch" fits in bold */
+button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] span{letter-spacing:0}
 /* playlists: name field and drop target */
 #ren{flex:1;height:14px;padding:0 2px;background:#fff;color:var(--ink);font-weight:400;text-shadow:none;border:1px solid #5b7fc0;user-select:text;-webkit-user-select:text}#ren:focus-visible{outline:0}
 #side .it.drop{background:var(--mark);color:#fff;text-shadow:none}
 .it .tri{position:absolute;left:18px}
-.it[aria-current=true]{height:17px;color:#fff;font-weight:700;text-shadow:0 1px 1px #35456b99;background:linear-gradient(#a1b0d1,#8b9bc1 50%,#6f80ae);box-shadow:inset 0 1px #93a2c2,inset 0 -1px #6a7a9f}
+.it[aria-current=true]{color:#fff;font-weight:700;text-shadow:0 1px 1px #35456b99;background:linear-gradient(#a1b0d1,#8b9bc1 50%,#6f80ae);box-shadow:inset 0 1px #93a2c2,inset 0 -1px #6a7a9f}
 #side p{margin:0;padding:0 8px 0 26px;color:#5d6880}
 #list{background:#fff;display:grid;grid-template:14px minmax(0,1fr)/minmax(0,1fr) 14px}
 #body{grid-column:1/3}
