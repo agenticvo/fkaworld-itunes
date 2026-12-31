@@ -16,6 +16,9 @@ img{display:block}
 #win{zoom:var(--s,1);width:var(--w,650px);height:var(--h,419px);position:relative;display:grid;grid-template:62px minmax(0,1fr) 23px/var(--side,160px) minmax(0,1fr);background:#999;border:1px solid #4f4f50;border-top-color:#868684;border-radius:6px;overflow:hidden;box-shadow:0 5px 16px #24435e4d}
 #top{grid-column:1/3;position:relative;border-bottom:1px solid #53565b;box-shadow:inset 0 1px #e4e4e2,inset 1px 0 #ffffff40,inset -1px 0 #ffffff40;background:linear-gradient(#c6c6c4,#c3c3c2 16%,#b1b1b1 45%,#a09e9f 76%,#979596);touch-action:none}
 #top>*{position:absolute}
+/* the LCD stays centered and never gets wider than 581 screen pixels (VO). --lx is the space left and right of it.
+   Volume stays next to the play buttons, the view buttons stay next to the search (VO) */
+#top{--lx:max(216px,(100% - min(363px,581px/var(--s,1)))/2)}
 #menus{left:1px;top:2px;display:flex;z-index:5}
 #menus>button{padding:1px 4.5px 2px}
 #menus>button:hover,#menus>button[aria-expanded=true]{background:var(--mark);color:#fff}
@@ -33,10 +36,12 @@ img{display:block}
 #vol input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(#5b5b5b,#8b8b8b);box-shadow:0 1px #ffffff70}
 #vol input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3px;border-radius:50%;border:1px solid #666;background:radial-gradient(#444 0 1px,#0000 1.5px),linear-gradient(#fff,#cfcfcf)}
 #vol input::-moz-range-thumb{width:8px;height:8px;border-radius:50%;border:1px solid #666;background:radial-gradient(#444 0 1px,#0000 1.5px),linear-gradient(#fff,#cfcfcf)}
-#lcd{left:216px;right:216px;top:17px;height:39px;border-radius:5px;border:1px solid #8d8e84;border-color:#5b5d52 #a3a498 #c6c7bd;background:linear-gradient(#fefeea,#f7f9e3 38%,#e4e8ce 62%,#d5dab8);box-shadow:inset 0 1px 1px #0000001f,0 1px #ffffff59;text-align:center}
+#lcd{left:var(--lx);right:var(--lx);top:17px;height:39px;border-radius:5px;border:1px solid #8d8e84;border-color:#5b5d52 #a3a498 #c6c7bd;background:linear-gradient(#fefeea,#f7f9e3 38%,#e4e8ce 62%,#d5dab8);box-shadow:inset 0 1px 1px #0000001f,0 1px #ffffff59;text-align:center}
 #lcd>*{position:absolute}
 #l1{left:18px;right:18px;top:3px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #l2{left:18px;right:16px;bottom:2px;display:flex;justify-content:space-between;font-size:9px;line-height:11px}
+/* times a bit smaller than the text (VO) */
+#l2 span{font-size:8px}
 #l2.nf{left:18px;right:18px;justify-content:center}
 #bar{left:43px;right:43px;bottom:3.7px;height:7px;border:1px solid #565945;background:linear-gradient(#c3caa8,#dce2c4)}
 #fill{height:100%;width:0;background:linear-gradient(#8b8f78,#55583f 55%,#6a6d56)}
@@ -178,6 +183,8 @@ img{display:block}
 
 /* only used by the parked phone player, see phone-player.css */
 #l3{left:18px;right:18px;top:13.5px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* .run: text too long, scrolls (run() in app.js) */
+:is(#l1,#l3)>span{display:inline-block;vertical-align:top}:is(#l1,#l3).run{text-overflow:clip}
 /* phone: for now just the sidebar, full screen */
 .nar #win{display:block;border:0;border-radius:0;box-shadow:none}
 .nar :is(#top,#list,#foot,#pane,#srz,#about){display:none}

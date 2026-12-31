@@ -30,6 +30,8 @@ A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 - Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Info (`BIO` in `data.js`) and Dokumente with "Mitarbeitendengespräch.docx", a joke link to VO's MAG form in `mag/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
 - On desktop, bio and social media are not in the sidebar but in a pop-up: Hilfe > Info (`about` in `app.js`).
 - `google478da4299b1881ab.html` proves to Google that fka.world is VO's (Search Console). Keep it.
+- The LCD is never wider than 581 screen pixels, also when maximized on a wide screen; it stays centered, volume stays next to the play buttons and the view buttons next to the search (VO, `--lx` in `site.css`).
+- LCD lines that are too long scroll: 4 s at the start, slowly to the end, 4 s there, then again from the start (VO, `run` in `app.js`).
 - The window cannot be moved (VO): it is either small and centered or maximized.
 - Import CD and Eject buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
 - Stored in the visitor's browser (localStorage, MEMORY block in `app.js`): playlists, unticked songs, folded sections, view, last played song and position. Not stored (VO): columns, sorting, last page; every visit starts at Musik.

@@ -101,9 +101,20 @@ $('flow').onpointerdown=e=>{if(e.button||e.target==$('fbar')||!cf.a.length)retur
   flowRun()};
  $('flow').onpointerup=$('flow').onpointercancel=end};
 
+/* LCD lines that are too long: show the start for 4 s, scroll slowly to the end, wait 4 s, start again (VO).
+   RUN_V is the speed in layout pixels per second */
+const RUN_WAIT=4000,RUN_V=18;
+function run(l){const t=l.firstChild,w=t.getBoundingClientRect().width,d=w-l.getBoundingClientRect().width,s=parseFloat(document.documentElement.style.getPropertyValue('--s'))||1;
+ t.getAnimations().forEach(a=>a.cancel());const on=d>.5&&!matchMedia('(prefers-reduced-motion:reduce)').matches;l.classList.toggle('run',on);if(!on)return;
+ const go=d/s/RUN_V*1000,all=go+2*RUN_WAIT,end=`translateX(${-d/w*100}%)`;
+ t.animate([{transform:'none'},{transform:'none',offset:RUN_WAIT/all},{transform:end,offset:(RUN_WAIT+go)/all},{transform:end}],{duration:all,iterations:Infinity})}
+/* measures again when the text, the window or the font changes the width */
+const runSize=new ResizeObserver(es=>new Set(es.map(e=>e.target.closest('#l1,#l3'))).forEach(run));
+for(const l of[$('l1'),$('l3')]){l.innerHTML='<span></span>';runSize.observe(l);runSize.observe(l.firstChild)}
+const line=(l,x)=>{const t=l.firstChild;if(t.textContent!=x){t.textContent=x;run(l)}};
 function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);
- $('l1').textContent=P?play.t.name:'';
- $('l3').textContent=P?`${play.t.artist} – ${play.t.album}`:'';
+ line($('l1'),P?play.t.name:'');
+ line($('l3'),P?`${play.t.artist} – ${play.t.album}`:'');
  $('t0').textContent=F?mm(au.currentTime):'';$('t1').textContent=F?'-'+mm(Math.max(0,dur()-au.currentTime)):'';
  $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url)$('bc').href=play.t.url;
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
