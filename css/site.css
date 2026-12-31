@@ -167,6 +167,8 @@ img{display:block}
 .nar #win{display:block;border:0;border-radius:0;box-shadow:none}
 .nar :is(#top,#list,#foot,#pane,#srz){display:none}
 .nar #side{height:100%;border:0;padding-top:6px}
+.slogo{display:none}.phone,.nar .desk{display:none}.nar .phone{display:block}
+.nar .slogo{display:block;height:44px;margin:30px auto 28px;color:#8f97a8}
 .nar #side h2{height:22px;line-height:22px;font-size:11px;padding-left:12px}
 .nar .it,.nar .it[aria-current=true]{height:30px;padding-left:28px;gap:7px;font-size:12px}.nar .it span{line-height:30px}
 

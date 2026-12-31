@@ -68,10 +68,15 @@ const LINKS=[
  ['YouTube','https://www.youtube.com/@asapvoFKA','lyt'],
  ['Bandcamp','https://yangboys.bandcamp.com/','lbc'],
  ['MX3.ch','https://mx3.ch/vo','lmx']];
-/* hide:1 keeps a section out of the sidebar; delete it to bring the section back */
+const SOCIAL=[
+ ['VO @asapvo','https://www.instagram.com/asapvo/','lig'],
+ ['SEELE @44_ohm','https://www.instagram.com/44_ohm/','lig']];
+/* hide:1 keeps a section out of the sidebar; delete it to bring the section back. only:'phone' or only:'desk' shows it just there */
 const SIDE=[
- {h:'MEDIATHEK',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
+ {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
+ {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitergespräch.docx','doc',{url:'https://asapvo.vercel.app/'}]]},
  {h:'LINKS',items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
+ {h:'SOCIAL MEDIA',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'GERÄTE',hide:1,fold:1,open:1,items:[['dev',"VO's Player",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
 /* what each sidebar item shows; anything not listed is empty */
