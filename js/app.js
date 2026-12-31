@@ -126,7 +126,7 @@ const refresh=()=>{pane&&side();list();lcd()};
 /* One <audio> element. play.t is the song in the display; songs without a file only show their Bandcamp link */
 const see=t=>$('r'+t.id)?.scrollIntoView({block:'nearest'});
 const link=t=>t?'/#/'+t.slug:'/';
-const address=t=>history.replaceState(null,'',link(t));
+const address=t=>history.replaceState(history.state,'',link(t));
 function load(t){play=t?{t}:null;if(t)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
  address(t);
@@ -283,8 +283,18 @@ addEventListener('resize',fit);
 const linked=()=>{const h=location.hash.match(/^#\/(.+?)\/?$/)?.[1].toLowerCase();return h?tracks.find(t=>t.slug==h)||null:undefined};
 /* reloading the page empties the LCD again, although the address still names the last song (VO) */
 {const t=performance.getEntriesByType('navigation')[0]?.type=='reload'?null:linked();if(t){load(t);src=homeOf(t)}else if(t===null)load(null)}
+/* Back and forward do not leave the window (VO), desktop only. Every history entry carries its number, `here` is where the visitor belongs;
+   whoever lands on another entry is sent straight back. The entry to fall back on is added at the first click or key,
+   because browsers skip entries that were added before one. Until then, only the mouse buttons and keys are blocked. */
+let here=history.state;
+if(typeof here!='number')history.replaceState(here=0,'');
+const guard=()=>{if(here||isNar()||navigator.userActivation?.hasBeenActive===false)return;history.pushState(here=1,'')};
+for(const n of['pointerup','click','keydown'])addEventListener(n,guard,true);
+addEventListener('popstate',e=>{if(typeof e.state!='number')history.replaceState(++here,'');else if(e.state!=here)history.go(here-e.state)});
+for(const n of['mousedown','mouseup','auxclick'])addEventListener(n,e=>{if((e.button==3||e.button==4)&&!isNar())e.preventDefault()},true);
+addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key=='ArrowLeft'||e.key=='ArrowRight')&&!isNar()&&!e.target.closest?.('input[type=text]'))e.preventDefault()});
 /* a link pasted into the open page only changes the part after #, the browser does not reload */
-addEventListener('hashchange',()=>{const t=linked();if(!t)return address(play?.t);if(t==play?.t)return;load(t);src=homeOf(t);$('q').value='';all();see(t)});
+addEventListener('hashchange',()=>{if(history.state!==here)return;const t=linked();if(!t)return address(play?.t);if(t==play?.t)return;load(t);src=homeOf(t);$('q').value='';all();see(t)});
 /* what the browser remembers from the last visit */
 {const off=got('off'),shut=got('shut'),v=got('view');
  if(Array.isArray(off))tracks.forEach(t=>t.on=!off.includes(key(t)));

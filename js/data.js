@@ -19,6 +19,7 @@ const RELEASES=[
  ['No Fear',Y,2020,'no-fear',[['No Fear','3:06','no-fear']]],
  ['Bitte',Y,2019,'bitte',[['Bitte','3:44','bitte']]],
  ['Meteo',Y,2019,'meteo',[['Meteo','2:33','meteo']]],
+ ['Kes Beides',Y,2018,'kes-beides',[['Kes Beides (Feat. Milena Patagônia)','2:27']]],
  ['Älü',Y,2018,'aelue',[['Älü','2:59','l']]],
  ['Mir Si Drunn',Y,2018,'mir-si-drunn',[['Mir Si Drunn','2:27','mir-si-drunn']]],
  ['FKA Radio',Y,2017,'fka-radio',[['Unger (Feat. Jonny Bunko)','3:25','unger-feat-jonny-bunko'],['Grip A Mim Trigger (Feat. Jonny Bunko)','2:48','grip-a-mim-trigger-feat-jonny-bunko'],['Kali Linux (Jonny Bunko Solo)','4:28','kali-linux-jonny-bunko-solo'],['Ifjan Döl','4:02','ifjan-d-l'],['MaNit (Stanna Feature)','2:51','manit-stanna-feature'],['Streetrace in FKA','2:33','streetrace-in-fka'],['2602','3:13','2602'],['Rich (Feat. Jonny Bunko)','3:11','rich-feat-jonny-bunko'],['fkaisnothingforyou','3:18','fkaisnothingforyou'],['Mon Nom (Feat. Frère JJJ)','4:56','mon-nom-feat-fr-re-jjj']]],
@@ -58,7 +59,7 @@ const RELEASES=[
  ['','','','schuss-demo',[['Schuss Demo (152kbit_Opus).ogg','3:22']],''],
  ['','',2015,'unreleased',[['LEAM ISCH AUES.mp3','4:36']],'']];
 /* releases with MP3s in audio/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
-const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo'];
+const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','kes-beides','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo'];
 /* of those, the ones that are .ogg instead of .mp3 */
 const OGG=['schuss-demo'];
 /* singles that play the album's file: cover slug of the single -> file */

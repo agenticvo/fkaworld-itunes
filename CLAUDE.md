@@ -38,11 +38,12 @@ A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 - Stored in the visitor's browser (localStorage, MEMORY block in `app.js`): playlists, unticked songs, folded sections, view. Not stored (VO): last song, columns, sorting, last page; every visit and every reload starts at Musik with an empty LCD. Only a song link opens with its song.
 - Shuffle covers all songs of the view, each once per round, also those without a file (VO); when the player moves on by itself it skips those. Repeat has three states: off, all, one.
 - Keys (VO, `KEYS` in `app.js`): space = play/pause, left/right = previous/next song, everywhere except while typing or in an open menu or pop-up. When Cover Flow has the focus, left/right browse the covers.
+- Browser back/forward stay in the window (VO, `here`/`guard` in `app.js`), desktop only, never on phones. Works from the first click or key on; browsers do not allow it earlier. Always pass `history.state` on when changing the address.
 - No Bandcamp embed. We host our own MP3s.
 - Lyrics and titles in Bernese German are intentional. Never correct the spelling.
 
 ## Status
-Real playback works for all 128 songs (local files, mostly MP3 320 from Bandcamp). "Auf Bandcamp hören" only appears for releases without files.
+Real playback works for all 129 songs (local files, mostly MP3 320 from Bandcamp). "Auf Bandcamp hören" only appears for releases without files.
 
 ## Local test server
 `python serve.py`, then http://localhost:8123. Opening `index.html` directly or using `python -m http.server` does not work:
@@ -65,6 +66,7 @@ The address changes when a song starts, the tab title always stays `FKA.WORLD` (
 - Path: `audio/<cover-slug>/<two-digit track number>.mp3`, e.g. `audio/gloub-nid-aus/05.mp3`
 - To add a release: put in the files, then add its cover slug to `AUDIO` in `data.js`. All its tracks must be there.
 - The four singles from GLOUB NID AUS play the album files (`SAME` in `data.js`, VO's decision). So do the 2016 singles Reder and Wrung Leann 2000: they use the (od) files and have no cover, `covers/reder.jpg` and `covers/wrung-leann-2000.jpg` are placeholders (VO).
+- "Kes Beides" (single): year 2018 taken from the file date, not confirmed.
 - Easter eggs, always the last entries in `RELEASES`, so they stay at the very bottom of Musik (VO): "Schuss Demo (152kbit_Opus).ogg" (`audio/schuss-demo/01.ogg`, year unknown) and last "LEAM ISCH AUES.mp3" (`audio/unreleased/`, 2015, the first track ever). They are just files: the title is the file name, artist, album and genre stay empty on purpose. Placeholder covers. Links without the ending: `/#/leam-isch-aues`. The .ogg (`OGG` in `data.js`) does not play in Safari before 18.4.
 - Hosting: Vercel project `fkaworld-itunes`, deployed with `vercel deploy --prod` from this folder.
   Do NOT connect the project to GitHub: a deploy from git would have no MP3s.

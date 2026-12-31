@@ -5,7 +5,7 @@
 :root{color-scheme:light;--desk:#a9cdea;--ink:#141414;--mark:#3d80e0;--row:14px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--desk);overflow:hidden;color:var(--ink);font:10px/13px Tahoma,WTahoma,Geneva,sans-serif;letter-spacing:.1px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 button,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
 button{cursor:default}
