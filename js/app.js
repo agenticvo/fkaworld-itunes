@@ -47,7 +47,8 @@ const view=()=>{const l=mine(),V=viewAll();return l&&sort=='id'?V.sort((a,b)=>(p
 const viewAll=()=>{const q=$('q').value.trim().toLowerCase(),byRel=['id','artist','year','genre'].includes(sort);
  return songsIn().filter(t=>!q||[t.name,t.artist,t.album,t.year].join(' ').toLowerCase().includes(q))
  .sort((a,b)=>albums?(byRel?cmp(a,b,sort=='id'?'rel':sort)*dir||a.id-b.id:a.rel-b.rel||cmp(a,b,sort)*dir||a.id-b.id):cmp(a,b,sort)*dir||a.id-b.id)};
-const mark=t=>live(play?.t)==t&&t.file?'sp':'';
+/* the speaker beside the song in the display; without sound waves while paused (VO) */
+const mark=t=>live(play?.t)==t&&t.file?au.paused?'sp0':'sp':'';
 const cur=()=>play?.t||sel||tracks[0];
 
 /* the logo from the LCD again, on top of the sidebar; only phones show it */
@@ -102,6 +103,10 @@ const pick=()=>document.querySelectorAll('#body [data-n]').forEach(r=>r.setAttri
 function flowGo(i){i=Math.max(0,Math.min(cf.a.length-1,i));const t=cf.a[i];if(!t)return;
  if(i!=cf.t||sel?.rel!=t.rel){cf.t=i;sel=t;flowText();pick();pane&&side();const r=$('r'+t.id);if(r)$('body').scrollTop=r.offsetTop}
  flowRun()}
+/* drag the lower edge of the stage up or down; the edge sticks to the cursor. A share of the height, so it follows the window */
+$('frz').onpointerdown=e=>{if(e.button||!e.isPrimary)return;const h=$('frz'),L=$('list'),z=L.getBoundingClientRect().height/L.clientHeight,at=$('flow').clientHeight-e.clientY/z;h.setPointerCapture(e.pointerId);
+ h.onpointermove=m=>{const H=L.clientHeight;L.style.setProperty('--cf',Math.max(110,Math.min(H-70,at+m.clientY/z))/H*100+'%');tall()};
+ h.onlostpointercapture=()=>h.onpointermove=h.onlostpointercapture=null};
 $('fbar').oninput=()=>flowGo(+$('fbar').value);
 $('flow').onkeydown=e=>{const k={ArrowLeft:cf.t-1,ArrowRight:cf.t+1,Home:0,End:cf.a.length-1}[e.key];
  if(k!=null)flowGo(k);else if(e.key=='Enter')start(cf.a[cf.t]);else return;e.preventDefault()};
@@ -140,7 +145,7 @@ function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
  $('bar').hidden=$('lm').hidden=!F;
  /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
- const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe')}}
+ const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe');document.querySelectorAll('#body .c1 i:not(:empty)').forEach(i=>i.innerHTML=ic(on?'sp':'sp0'))}}
 const all=()=>{srcView();side();head();list();lcd()};
 const refresh=()=>{pane&&side();list();lcd()};
 
@@ -289,7 +294,7 @@ const MENU={Datei:[['Fenster schließen',null]],
  get Darstellung(){return[['Als Liste',()=>setView('list')],['Als Alben',mine()?null:()=>setView('album')],['Als Cover Flow',()=>setView('flow')],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]]},
  Links:LINKS,
  Erweitert:[['Nach Erscheinung sortieren',()=>{sort='id';dir=1;head();list()}],['Presse',null],['Social Media',SOCIAL.map(([n,url])=>['Instagram: '+n,url])]],
- Hilfe:[...['Doppelklick auf einen Titel: abspielen','Leertaste: Wiedergabe / Pause','Pfeil links / rechts: vorheriger / nächster Titel','Pfeil links / rechts in Cover Flow: Alben durchblättern','Titel oder Cover auf eine Wiedergabeliste ziehen: hinzufügen','Titel in einer Wiedergabeliste ziehen: Reihenfolge ändern','Doppelklick auf eine Wiedergabeliste: umbenennen'].map(l=>[l,()=>{}]),['Info',()=>about(true)]]};
+ Hilfe:[['Anleitung',()=>about('Anleitung')],['Info',()=>about('Info')]]};
 $('menus').innerHTML=Object.keys(MENU).map(m=>`<button data-m="${m}" aria-haspopup="true" aria-expanded="false"><u>${m[0]}</u>${m.slice(1)}</button>`).join('');
 let pop=null;const shut=()=>{pop?.remove();pop=null;document.querySelectorAll('#menus>button').forEach(b=>b.setAttribute('aria-expanded',false))};
 const entry=([l,f])=>{const link=typeof f=='string',x=document.createElement(link?'a':'button');x.textContent=l;if(link){x.href=f;x.target='_blank';x.rel='noopener'}x.disabled=!f;
@@ -313,10 +318,14 @@ addEventListener('keydown',e=>{if(isNar())return;if(e.key=='Tab'&&!e.ctrlKey&&!e
 addEventListener('keyup',e=>{if(!isNar()&&press(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
 
-/* Hilfe > Info: bio and social media, which phones show in the sidebar instead */
-const about=on=>{const was=$('about');was?.remove();if(!on){if(was)$('body').focus({preventScroll:true});return}
+/* pop-ups in the menu Hilfe: how to use the player, and bio with social media, which phones show in the sidebar instead */
+const HELP={Tasten:[['Leertaste','Wiedergabe / Pause'],['Pfeil links / rechts','vorheriger / nächster Titel'],['… in Cover Flow','Alben durchblättern'],['Enter','ausgewählten Titel abspielen'],['Entf','Titel aus einer Wiedergabeliste oder ganze Wiedergabeliste löschen']],
+ Maus:[['Doppelklick auf Titel','abspielen'],['Doppelklick auf Wiedergabeliste','umbenennen'],['Titel oder Cover auf eine Wiedergabeliste ziehen','hinzufügen'],['Titel in einer Wiedergabeliste ziehen','Reihenfolge ändern']]};
+const PAGES={Anleitung:()=>Object.entries(HELP).map(([h,l])=>`<h3>${h}</h3><dl>${l.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`).join(''),
+ Info:()=>`${LOGO}<p>${esc(BIO)}</p><nav aria-label="Social Media">${SOCIAL.map(([n,url,i])=>`<a class="it" href="${url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`).join('')}</nav>`};
+const about=name=>{const was=$('about');was?.remove();if(!name){if(was)$('body').focus({preventScroll:true});return}
  const d=document.createElement('div');d.id='about';
- d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Info"><header><b>Info</b><button aria-label="Schließen">${ic('cx')}</button></header><div>${LOGO}<p>${esc(BIO)}</p><nav aria-label="Social Media">${SOCIAL.map(([n,url,i])=>`<a class="it" href="${url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`).join('')}</nav></div></div>`;
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${name}"><header><b>${name}</b><button aria-label="Schließen">${ic('cx')}</button></header><div>${PAGES[name]()}</div></div>`;
  d.onclick=e=>{if(e.target==d||e.target.closest('button'))about(false)};
  d.tabIndex=-1;$('win').append(d);d.focus()};
 
@@ -411,7 +420,7 @@ lcd();if(sel)see(sel);
 {const CUR_PX=1.5,c=$('cur');let kind='';
  const move=e=>{if(e.pointerType!='mouse'){c.hidden=true;document.documentElement.classList.remove('mc');return}
   const d=devicePixelRatio||1,px=Math.max(1,Math.round(CUR_PX*d))/d,t=e.target.closest?e.target:document.body,
-   k=t.closest('#grip')?'corner':t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href]')?'hand':t.matches('input[type=text]')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
+   k=t.closest('#grip')?'corner':t.id=='frz'?'ver':t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href]')?'hand':t.matches('input[type=text]')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
   if(k!=kind){kind=k;c.style.backgroundImage=`url("${img}")`}
   c.style.width=w*px+'px';c.style.height=h*px+'px';
   c.style.transform=`translate(${Math.round((e.clientX-x*px)*d)/d}px,${Math.round((e.clientY-y*px)*d)/d}px)`;

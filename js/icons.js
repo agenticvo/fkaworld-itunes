@@ -27,7 +27,8 @@ touch:[13,13,'<defs><linearGradient id="a" x2="1" y2="0"><stop stop-color="#8b91
 player:[13,13,'<defs><linearGradient id="a" x2="1" y2="0"><stop stop-color="#8b919b"/><stop offset=".16" stop-color="#2b2d33"/><stop offset=".8" stop-color="#0b0b0e"/><stop offset="1" stop-color="#5c626d"/></linearGradient><radialGradient id="b" cx=".5" cy=".85" r=".95"><stop stop-color="#c9f6ff"/><stop offset=".4" stop-color="#49b8ff"/><stop offset="1" stop-color="#0c50d6"/></radialGradient><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient><filter id="f" x="-.6" y="-.6" width="2.200" height="2.200"><feGaussianBlur stdDeviation=".5"/></filter><linearGradient id="w" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#aab4c4"/></linearGradient></defs><rect x="2.300" y=".300" width="8.400" height="12.400" rx="1.300" fill="url(#a)" stroke="#08080a" stroke-width=".4"/><rect x="3.200" y="1.300" width="6.600" height="4.600" rx=".4" fill="#4fc3ff" filter="url(#f)" opacity=".9"/><rect x="3.400" y="1.500" width="6.200" height="4.200" rx=".2" fill="url(#b)"/><path d="M3.400 1.500H9.600V2.600Q6 2.900 3.400 4.500z" fill="url(#g)" opacity=".85"/><circle cx="6.500" cy="9.100" r="2.500" fill="url(#w)" stroke="#000" stroke-width=".2"/><circle cx="6.500" cy="9.100" r=".900" fill="#24262c"/>'],
 disc:[13,13,'<defs><linearGradient id="r" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3c8d0"/></linearGradient></defs><g transform="translate(6.500 6.500)"><circle r="6.200" fill="url(#r)" stroke="#767d8a" stroke-width=".4"/><path d="M0 0 -5.55 1.49 -5.73 0.45z" fill="#f4efeb"/><path d="M0 0 -5.72 0.6 -5.73 -0.45z" fill="#f3e2d4"/><path d="M0 0 -5.74 -0.3 -5.59 -1.34z" fill="#f3e2b9"/><path d="M0 0 -5.62 -1.2 -5.31 -2.2z" fill="#f4ed9c"/><path d="M0 0 -5.37 -2.06 -4.9 -3z" fill="#caed9d"/><path d="M0 0 -4.98 -2.88 -4.37 -3.73z" fill="#a2eba7"/><path d="M0 0 -4.47 -3.62 -3.73 -4.37z" fill="#98e3cf"/><path d="M0 0 -3.85 -4.27 -3 -4.9z" fill="#8fd8f0"/><path d="M0 0 -3.13 -4.82 -2.2 -5.31z" fill="#91c0ef"/><path d="M0 0 -2.34 -5.25 -1.34 -5.59z" fill="#93a7ee"/><path d="M0 0 -1.49 -5.55 -0.45 -5.73z" fill="#aeaeef"/><path d="M0 0 -0.6 -5.72 0.45 -5.73z" fill="#cbb8f0"/><path d="M0 0 0.3 -5.74 1.34 -5.59z" fill="#ded3f3"/><path d="M0 0 1.2 -5.62 2.2 -5.31z" fill="#f0f0f6"/><path d="M0 0 2.06 -5.37 3 -4.9z" fill="#f5f6f9"/><path d="M0 0 2.88 -4.98 3.73 -4.37z" fill="#fafafc"/><path d="M0 0 3.62 -4.47 4.37 -3.73z" fill="#fefeff"/><path d="M0 0 4.27 -3.85 4.9 -3z" fill="#fcfcfd"/><path d="M0 0 4.82 -3.13 5.31 -2.2z" fill="#f9fafb"/><path d="M0 0 5.25 -2.34 5.59 -1.34z" fill="#f6f6f8"/><path d="M0 0 5.55 -1.49 5.73 -0.45z" fill="#f4efeb"/><path d="M0 0 5.72 -0.6 5.73 0.45z" fill="#f3e2d4"/><path d="M0 0 5.74 0.3 5.59 1.34z" fill="#f3e2b9"/><path d="M0 0 5.62 1.2 5.31 2.2z" fill="#f4ed9c"/><path d="M0 0 5.37 2.06 4.9 3z" fill="#caed9d"/><path d="M0 0 4.98 2.88 4.37 3.73z" fill="#a2eba7"/><path d="M0 0 4.47 3.62 3.73 4.37z" fill="#98e3cf"/><path d="M0 0 3.85 4.27 3 4.9z" fill="#8fd8f0"/><path d="M0 0 3.13 4.82 2.2 5.31z" fill="#91c0ef"/><path d="M0 0 2.34 5.25 1.34 5.59z" fill="#93a7ee"/><path d="M0 0 1.49 5.55 0.45 5.73z" fill="#aeaeef"/><path d="M0 0 0.6 5.72 -0.45 5.73z" fill="#cbb8f0"/><path d="M0 0 -0.3 5.74 -1.34 5.59z" fill="#ded3f3"/><path d="M0 0 -1.2 5.62 -2.2 5.31z" fill="#f0f0f6"/><path d="M0 0 -2.06 5.37 -3 4.9z" fill="#f5f6f9"/><path d="M0 0 -2.87 4.98 -3.73 4.37z" fill="#fafafc"/><path d="M0 0 -3.62 4.47 -4.37 3.73z" fill="#fefeff"/><path d="M0 0 -4.27 3.85 -4.9 3z" fill="#fcfcfd"/><path d="M0 0 -4.82 3.13 -5.31 2.2z" fill="#f9fafb"/><path d="M0 0 -5.25 2.34 -5.59 1.34z" fill="#f6f6f8"/><circle r="5.750" fill="none" stroke="#a9afba" stroke-width=".2"/><circle r="2.250" fill="#a3aab6"/><circle r="1.800" fill="#eceef1" stroke="#fff" stroke-width=".2"/><circle r=".850" fill="#c9cfe0" stroke="#7f8796" stroke-width=".35"/></g>'],
 ejs:[12,12,eject('#8394bf','#fff')],ejw:[12,12,eject('#fff','#7c8cb6')],
-sp:[9,9,`<path d="M.500 3.200h1.800L4.800 1v7L2.300 5.800H.500z" fill="#444"/><path d="M6 2.800a2.400 2.400 0 0 1 0 3.400M7.300 1.500a4.300 4.300 0 0 1 0 6" fill="none" stroke="#444" stroke-width=".8"/>`],
+sp0:[9,9,'<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#8fd0ff"/><stop offset=".45" stop-color="#2f8ff5"/><stop offset=".5" stop-color="#0b5fe0"/><stop offset="1" stop-color="#0a3fb5"/></linearGradient></defs><path d="M.800 3.100H2.300L4.700 1V8L2.300 5.900H.800z" fill="url(#a)" stroke="#fff" stroke-width="1.500" stroke-linejoin="round" paint-order="stroke"/>'],
+sp:[9,9,'<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#8fd0ff"/><stop offset=".45" stop-color="#2f8ff5"/><stop offset=".5" stop-color="#0b5fe0"/><stop offset="1" stop-color="#0a3fb5"/></linearGradient></defs><g fill="none" stroke-linecap="round"><path d="M5.900 3.100A2 2 0 0 1 5.900 5.900M7.100 1.800A3.900 3.900 0 0 1 7.100 7.200" stroke="#fff" stroke-width="1.500"/><path d="M5.900 3.100A2 2 0 0 1 5.900 5.900M7.100 1.800A3.900 3.900 0 0 1 7.100 7.200" stroke="#0b57d8" stroke-width=".750"/></g><path d="M.800 3.100H2.300L4.700 1V8L2.300 5.900H.800z" fill="url(#a)" stroke="#fff" stroke-width="1.500" stroke-linejoin="round" paint-order="stroke"/>'],
 on:box(1),no:box(0),
 up:tri(7,5,'M3.500 0 7 5H0z','#30343b'),down:tri(7,5,'M0 0h7L3.500 5z','#30343b'),
 trm:tri(6,6,'M1.500 0 5 3 1.500 6z','#141414'),tr:tri(8,8,'M1.500.500 7 4 1.500 7.500z','#6f7c90'),td:tri(8,8,'M.500 1.500h7L4 7z','#6f7c90'),
@@ -54,7 +55,7 @@ const ic=(k,z=1,cl='')=>{const[w,h,s]=A[k];cache[k]??='data:image/svg+xml,'+enco
 const $=i=>document.getElementById(i);
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i,+e.dataset.x||1));
 
-/* pixel cursors: X black, o white. The numbers are the hot spot; the last value adds a white outline. All are drawn at the scale of the arrow; the two resize cursors are white with a thin shaft like in Windows (VO) */
+/* pixel cursors: X black, o white. The numbers are the hot spot; the last value adds a white outline. All are drawn at the scale of the arrow; the three resize cursors are white with a thin shaft like in Windows (VO) */
 const CURSORS=Object.fromEntries(Object.entries({
 arrow:[0,0,`X
 XX
@@ -123,6 +124,33 @@ XoooooooooooooooooooooooooX
    XooX             XooX   
     XoX             XoX    
      X               X     `],
+ver:[5,13,`     X     
+    XoX    
+   XoooX   
+  XoooooX  
+ XoooooooX 
+XoooooooooX
+ XXXXoXXXX 
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+    XoX    
+ XXXXoXXXX 
+XoooooooooX
+ XoooooooX 
+  XoooooX  
+   XoooX   
+    XoX    
+     X     `],
 corner:[8,8,` XXXXXX          
 XooooooX         
 XoooooX          
