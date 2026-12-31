@@ -27,7 +27,7 @@ A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 - Look: accurate to the original, glossy and smooth. A dithered 8-bit version was rejected.
 - Devices and Playlists are hidden for now (`hide:1` in `SIDE`), not deleted.
 - The interface is in German, worded like the German iTunes of 2006 (Mediathek, Titel, Länge, Interpret), with ß.
-- Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Dokumente with "Mitarbeitergespräch.docx", a joke link to VO's MAG form in `dokumente/mitarbeitergespraech/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
+- Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Dokumente with "Mitarbeitergespräch.docx", a joke link to VO's MAG form in `mag/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
 - `google478da4299b1881ab.html` proves to Google that fka.world is VO's (Search Console). Keep it.
 - Import CD, Eject and "+" buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
 - No Bandcamp embed. We host our own MP3s.
