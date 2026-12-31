@@ -87,7 +87,7 @@ const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
  {h:'INFO',only:'phone',text:BIO,items:[]},
  {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}]]},
- {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"Donnie's iPod Touch",'touch',{tri:1,ej:1}],['classic','iPod Classic (64GB)','player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
+ {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"Donnie's iPod Touch",'touch',{ej:1}],['classic','iPod Classic (64GB)','player',{ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
  /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
  {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
  {h:'LINKS',fold:1,open:1,items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},

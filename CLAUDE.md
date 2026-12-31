@@ -11,13 +11,14 @@ Plain HTML, CSS and JavaScript. No framework, no build step. Keep it that way un
 - `js/app.js`: views, sorting, search, player display, menus, window
 - `covers/`: 480 px JPGs, named by the cover slug in `data.js`
 - `404.html`: no error page (VO), sends every wrong address to the start page. Vercel uses it by itself
+- `llms.txt`: short text about VO for AI assistants. SEO data (JSON-LD) is in the head of `index.html` and `mag/index.html`: keep the three in step
 - `serve.py`: local test server
 - `audio/`: MP3s, not in git (see below)
 
 The three scripts are plain scripts sharing one scope and must load in this order: data, icons, app.
 
 ## How the layout works
-The window is laid out at the original 650 x 419 px and enlarged with CSS `zoom: var(--s)`; `fit()` in `app.js` sets it. The zoom is capped at 1.75 (VO: never larger than that, even on big screens).
+The window starts at the original 650 x 419 px layout and enlarged with CSS `zoom: var(--s)`; `fit()` in `app.js` sets it. The zoom is capped at 1.75 (VO: never larger than that, even on big screens).
 Below 700 px width, or on a phone in landscape, only the sidebar is shown, full screen (`body.nar`).
 The player is desktop only for now (VO's decision); phones will get something of their own later, probably just links.
 A finished phone player layout is parked in `css/phone-player.css` (not loaded).
@@ -27,14 +28,14 @@ A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 - Own pixel cursors, a bit larger than normal: drawings in `icons.js` (`CURSORS`), size `CUR_PX` at the end of `app.js`.
 - Look: accurate to the original, glossy and smooth. A dithered 8-bit version was rejected.
 - Three views (`VIEWS` in `app.js`): list, albums, Cover Flow. A grid of covers was built and rejected (VO).
-- Preset playlists are hidden (`hide:1` in `SIDE`), not deleted. Visitors make their own with the + button: drag songs, or in the album view a cover with all its songs, onto one (a faint copy of the row or cover follows the mouse, starting exactly on it, no message afterwards, VO), as often as they like, duplicates are allowed (VO); new songs go to the end, dragging a row inside the playlist changes the order (a line shows the place; only while sorted by the first column), double click renames, Delete removes the selected song or playlist (playlists only with Delete, not Backspace). Emptying a playlist's name and pressing Enter also deletes it. Never a browser dialog (VO). Playlists have no album view (button and menu entry grayed out, VO) and always open in the list view; the view buttons change that only until the playlist is left (VO). No right-click menu yet (VO). Geräte (two iPods, one CD) are desktop only: selectable; "Donnie's iPod Touch" holds DONNIE DARKSOME (WAUD, ALEI), "iPod Classic (64GB)" holds AL¥X VANCE BITCH (CUMPILATION); both appear only there, not in Musik or its shuffle (`PODS` in `data.js`, VO); the CD is GLOUB NID AUS and plays. Empty pages stay completely blank.
+- Preset playlists are hidden (`hide:1` in `SIDE`), not deleted. Visitors make their own with the + button: drag songs, or in the album view a cover with all its songs, onto one (a faint copy of the row or cover follows the mouse, starting exactly on it, no message afterwards, VO), as often as they like, duplicates are allowed (VO); new songs go to the end, dragging a row inside the playlist changes the order (a line shows the place; only while sorted by the first column), double click renames, Delete removes the selected song or playlist (playlists only with Delete, not Backspace). Emptying a playlist's name and pressing Enter also deletes it. Never a browser dialog (VO). Playlists have no album view (button and menu entry grayed out, VO) and always open in the list view; the view buttons change that only until the playlist is left (VO). No right-click menu yet (VO). Geräte (two iPods, one CD) are desktop only: selectable; "Donnie's iPod Touch" holds DONNIE DARKSOME (WAUD, ALEI), "iPod Classic (64GB)" holds AL¥X VANCE BITCH (CUMPILATION); both appear only there, not in Musik or its shuffle (`PODS` in `data.js`, VO); the CD is GLOUB NID AUS and plays, with the original simple CD icon (a glossy one and a mini cover were rejected, VO). Empty pages stay completely blank.
 - The interface is in German, worded like the German iTunes of 2006 (Mediathek, Titel, Länge, Interpret), with ß.
 - Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Info (`BIO` in `data.js`) and Dokumente with "Mitarbeitendengespräch.docx", a joke link to VO's MAG form in `mag/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
 - On desktop, bio and social media are not in the sidebar but in a pop-up: Hilfe > Info (`about` in `app.js`). The Instagram links are also in Erweitert > Social Media (submenu). Erweitert > Presse is grayed out until there is something to show (VO).
 - `google478da4299b1881ab.html` proves to Google that fka.world is VO's (Search Console). Keep it.
 - The LCD is never wider than 581 screen pixels, also when maximized on a wide screen; it stays centered, volume stays next to the play buttons and the view buttons next to the search (VO, `--lx` in `site.css`).
 - LCD lines that are too long scroll: 4 s at the start, slowly to the end, 4 s there, then again from the start (VO, `run` in `app.js`).
-- The window cannot be moved (VO): it is either small and centered or maximized.
+- The window can be moved by its metal (top and bottom bar) and resized with the lower right corner only (VO, `grab` in `app.js`). It sticks exactly to the cursor: no easing, snapping or wobbling (VO). It starts centered, a reload resets position and size; not while maximized. Double click on the top bar maximizes and restores (VO). Resizing changes the layout size, never the zoom.
 - Import CD and Eject buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
 - Stored in the visitor's browser (localStorage, MEMORY block in `app.js`): playlists, unticked songs, folded sections, view. Not stored (VO): last song, columns, sorting, last page; every visit and every reload starts at Musik with an empty LCD. Only a song link opens with its song.
 - Play after a pause always continues the paused song, never the selected one (VO). Only double click or Enter starts another song; with an empty LCD, play starts the selected one.

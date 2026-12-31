@@ -55,7 +55,7 @@ const ic=(k,z=1,cl='')=>{const[w,h,s]=A[k];cache[k]??='data:image/svg+xml,'+enco
 const $=i=>document.getElementById(i);
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i,+e.dataset.x||1));
 
-/* pixel cursors: X black, o white. The numbers are the hot spot; the last value adds a white outline */
+/* pixel cursors: X black, o white. The numbers are the hot spot; the last value adds a white outline. All are drawn at the scale of the arrow; the two resize cursors are white with a thin shaft like in Windows (VO) */
 const CURSORS=Object.fromEntries(Object.entries({
 arrow:[0,0,`X
 XX
@@ -113,17 +113,34 @@ text:[3,7,`XXX XXX
    X   
    X   
 XXX XXX`,1],
-size:[7,5,`      X X      
-      X X      
-   X  X X  X   
-  XX  X X  XX  
- XXX  X X  XXX 
-XXXXXXX XXXXXXX
- XXX  X X  XXX 
-  XX  X X  XX  
-   X  X X  X   
-      X X      
-      X X      `,1]
+size:[13,5,`     X               X     
+    XoX             XoX    
+   XooX             XooX   
+  XoooX             XoooX  
+ XooooXXXXXXXXXXXXXXXooooX 
+XoooooooooooooooooooooooooX
+ XooooXXXXXXXXXXXXXXXooooX 
+  XoooX             XoooX  
+   XooX             XooX   
+    XoX             XoX    
+     X               X     `],
+corner:[8,8,` XXXXXX          
+XooooooX         
+XoooooX          
+XooooX           
+XooooX           
+XooXXoX          
+XoX  XoX         
+ X    XoX        
+       XoX       
+        XoX    X 
+         XoX  XoX
+          XoXXooX
+           XooooX
+           XooooX
+          XoooooX
+         XooooooX
+          XXXXXX `]
 }).map(([k,[x,y,art,line]])=>{let g=art.split('\n');const w0=Math.max(...g.map(r=>r.length));g=g.map(r=>r.padEnd(w0));
  if(line){const p=[' '.repeat(w0+2),...g.map(r=>` ${r} `),' '.repeat(w0+2)],near=(i,j)=>[-1,0,1].some(a=>[-1,0,1].some(b=>p[i+a]?.[j+b]=='X'));g=p.map((r,i)=>[...r].map((c,j)=>c==' '&&near(i,j)?'o':c).join(''));x++;y++}
  const w=g[0].length,h=g.length,px=c=>g.map((r,i)=>[...r].map((v,j)=>v==c?`M${j} ${i}h1v1h-1z`:'').join('')).join('');

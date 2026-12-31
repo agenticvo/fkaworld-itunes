@@ -52,7 +52,7 @@ const cur=()=>play?.t||sel||tracks[0];
 
 /* the logo from the LCD again, on top of the sidebar; only phones show it */
 const LOGO=$('logo').outerHTML.replace('id="logo"','class="slogo"');
-const item=([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:id==edit?`<div class="it" aria-current="true">${ic(i)}<input id="ren" type="text" value="${esc(n)}" maxlength="60" aria-label="Name der Wiedergabeliste" autocomplete="off" spellcheck="false"></div>`:`<button class="it" data-src="${id}" aria-current="${id==src}" title="${esc(n)}">${o.tri?ic('tr',1,'tri'):''}${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs',.8):''}</button>`;
+const item=([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:id==edit?`<div class="it" aria-current="true">${ic(i)}<input id="ren" type="text" value="${esc(n)}" maxlength="60" aria-label="Name der Wiedergabeliste" autocomplete="off" spellcheck="false"></div>`:`<button class="it" data-src="${id}" aria-current="${id==src}" title="${esc(n)}">${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs',.8):''}</button>`;
 const own=()=>lists.map(l=>[l.id,l.name,'plist']);
 function side(){$('side').innerHTML='<div id="nav">'+LOGO+SIDE.map((g,gi)=>g.hide||g.own&&!lists.length?'':`<section class="${g.only||''}${g.fold&&!g.open?' shut':''}"><h2>${g.fold?`<button data-fold="${gi}" aria-expanded="${!!g.open}">${ic(g.open?'td':'tr')}${g.h}</button>`:g.h}</h2>${g.text?`<p>${esc(g.text)}</p>`:(g.own?own():g.items).map(item).join('')}</section>`).join('')+'</div>'+(pane?`<div id="pane"><b>${play?'Aktueller Titel':'Ausgewählter Titel'}</b><img src="${cur().cover}" alt="Cover: ${esc(cur().album)}" draggable="false"></div>`:'')}
 let colDrag=null;
@@ -60,13 +60,18 @@ function head(){$('list').classList.toggle('av',albums);$('list').classList.togg
 const text=k=>t=>`<span title="${esc(t[k])}">${esc(t[k])}</span>`;
 const CELL={name:t=>`<span class="c2"><b data-ck>${ic(t.on?'on':'no')}</b><span title="${esc(t.name)}">${esc(t.name)}</span></span>`,sec:t=>`<span class="c3">${t.time}</span>`,artist:text('artist'),album:text('album'),year:t=>`<span>${t.year}</span>`,genre:text('genre')};
 const row=t=>`<div class="r ${t.on?'':'off'}" role="option" id="r${t.id}" data-n="${t.id}" aria-selected="${sel==t}"><span class="c1">${mine()?place(mine(),t)+1:t.n}<i>${mark(t)?ic(mark(t)):''}</i></span>${cols().map(k=>CELL[k](t)).join('')}<span></span></div>`;
-function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar(),rh=nar?26:14,H=Math.ceil(b.clientHeight/rh);
- const blank=n=>('<div class="r" aria-hidden="true">'+'<span></span>'.repeat(cols().length+2)+'</div>').repeat(Math.max(0,n));
+const blank=(n,at='')=>(`<div class="r" aria-hidden="true"${at}>`+'<span></span>'.repeat(cols().length+2)+'</div>').repeat(Math.max(0,n));
+/* empty rows from the last song down to the bottom edge; rowsUsed = rows the songs take */
+let rowsUsed=0;
+const rest=()=>{const n=Math.ceil($('body').clientHeight/(isNar()?26:14))-rowsUsed;return n<1?'':albums&&rowsUsed?`<div class="g" data-rest><div class="cv"></div><div>${blank(n)}</div></div>`:blank(n,' data-rest')};
+/* the height changed: only the empty rows and Cover Flow follow, so that the covers do not load again and flicker */
+function tall(){if(!rowsUsed)return list();const b=$('body');b.querySelectorAll('[data-rest]').forEach(r=>r.remove());b.insertAdjacentHTML('beforeend',rest());if(flow)flowBuild(view())}
+function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar();
  let h='',used=0;
  if(albums&&V.length){for(let i=0;i<V.length;){let j=i;while(V[j]?.rel==V[i].rel)j++;const g=V.slice(i,j),t=g[0],n=Math.max(g.length,Math.ceil((W.cover+11)/14));used+=n;
-   h+=`<div class="g" role="group" aria-label="${esc(t.album)}"><div class="cv"><div><img src="${t.cover}" alt="" loading="lazy" draggable="false"><b title="${esc(t.album)}">${esc(t.album)}</b><span>${esc(t.artist)}</span></div></div><div>${g.map(row).join('')}${blank(n-g.length)}</div></div>`;i=j}
-  if(H>used)h+=`<div class="g"><div class="cv"></div><div>${blank(H-used)}</div></div>`}
- else h=V.map(row).join('')+blank(H-V.length);
+   h+=`<div class="g" role="group" aria-label="${esc(t.album)}"><div class="cv"><div><img src="${t.cover}" alt="" loading="lazy" draggable="false"><b title="${esc(t.album)}">${esc(t.album)}</b><span>${esc(t.artist)}</span></div></div><div>${g.map(row).join('')}${blank(n-g.length)}</div></div>`;i=j}}
+ else{h=V.map(row).join('');used=V.length}
+ rowsUsed=used;h+=rest();
  b.innerHTML=h+(V.length||!$('q').value?'':'<div id="none">Keine Titel gefunden</div>');
  $('head').style.paddingRight=b.offsetWidth-b.clientWidth+'px';
  b.scrollTop=y;sel?b.setAttribute('aria-activedescendant','r'+sel.id):b.removeAttribute('aria-activedescendant');
@@ -77,7 +82,7 @@ function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar(),rh=nar?26:1
 /* a = first song of each album in view, p = position on screen, t = where it is heading, c = cover size */
 const cf={a:[],p:0,t:0,c:0,key:'',run:0,last:0},calm=matchMedia('(prefers-reduced-motion:reduce)');
 function flowBuild(V){const seen=new Set,h=$('flow').clientHeight;if(!h)return;
- cf.a=V.filter(t=>!seen.has(t.rel)&&seen.add(t.rel));cf.c=Math.round(h*.7);$('flow').style.setProperty('--c',cf.c+'px');
+ cf.a=V.filter(t=>!seen.has(t.rel)&&seen.add(t.rel));cf.c=Math.round(Math.min(h*.7,h*.97-42));/* 42 = room for the two lines of text and the slider in a low window */$('flow').style.setProperty('--c',cf.c+'px');
  const key=cf.a.map(t=>t.rel).join(),fresh=key!=cf.key,n=cf.a.length-1;
  if(fresh){cf.key=key;$('covers').innerHTML=cf.a.map((t,i)=>`<div class="cw" data-c="${i}"><img src="${t.cover}" alt="${esc(t.album)}" draggable="false"><img src="${t.cover}" alt="" draggable="false"></div>`).join('')}
  const i=cf.a.findIndex(t=>t.rel==sel?.rel);cf.t=i>=0?i:fresh?0:Math.min(cf.t,Math.max(0,n));if(fresh)cf.p=cf.t;
@@ -312,14 +317,37 @@ const about=on=>{const was=$('about');was?.remove();if(!on){if(was)$('body').foc
  d.onclick=e=>{if(e.target==d||e.target.closest('button'))about(false)};
  d.tabIndex=-1;$('win').append(d);d.focus()};
 
-/* window: always the original 650 x 419 layout, scaled to the screen */
+/* window: starts as the original 650 x 419 layout, scaled to the screen and centered.
+   size = in layout pixels, pos = upper left corner in screen pixels, null = centered. A reload resets both */
+const size={w:650,h:419},MIN={w:560,h:300},REACH=60;let pos=null;
+/* REACH pixels of the window always stay on the page, and the upper edge never leaves it, so it can always be grabbed again */
+function spot(){const{clientWidth:W,clientHeight:H}=document.documentElement,win=$('win'),r=win.getBoundingClientRect(),free=pos&&!big&&!isNar();
+ document.body.classList.toggle('free',!!free);if(!free){win.style.transform='';return}
+ pos={x:Math.max(REACH-r.width,Math.min(W-REACH,pos.x)),y:Math.max(0,Math.min(H-REACH,pos.y))};
+ /* directly on the window, not as a variable: that would restyle the whole page with every step */
+ const s=parseFloat(document.documentElement.style.getPropertyValue('--s'));win.style.transform=`translate(${pos.x/s}px,${pos.y/s}px)`}
 /* clientWidth, not innerWidth: on phones innerWidth grows with overflowing content */
 function fit(){const{clientWidth:W,clientHeight:H}=document.documentElement,nar=W<700||H<500&&matchMedia('(pointer:coarse)').matches,st=document.documentElement.style;
  document.body.classList.toggle('nar',nar);document.body.classList.toggle('max',big&&!nar);
  const s=nar?Math.min(1.5,W/240):Math.max(1,Math.min(1.75,Math.floor(Math.min(W*.82/650,H*.84/419)*20)/20));
  st.setProperty('--s',s);
- st.setProperty('--w',nar?W/s+'px':big?W/s+'px':'650px');st.setProperty('--h',nar?H/s+'px':big?H/s+'px':'419px');
- list()}
+ st.setProperty('--w',nar||big?W/s+'px':Math.min(size.w,W/s)+'px');st.setProperty('--h',nar||big?H/s+'px':Math.min(size.h,H/s)+'px');
+ spot();list()}
+/* Move the window by its metal, resize it with the lower right corner (VO). Both are worked out from where the drag began,
+   so the grabbed point sticks to the cursor: no easing, no snapping. Not while maximized */
+const grab=(el,not,go)=>el.onpointerdown=e=>{if(e.button||!e.isPrimary||big||isNar()||not&&e.target.closest(not))return;
+ const r=$('win').getBoundingClientRect(),d=devicePixelRatio||1,at={...pos||{x:Math.round(r.left*d)/d,y:Math.round(r.top*d)/d},w:r.width,h:r.height};
+ el.setPointerCapture(e.pointerId);
+ el.onpointermove=m=>go(at,m.clientX-e.clientX,m.clientY-e.clientY);
+ el.onlostpointercapture=()=>el.onpointermove=el.onlostpointercapture=null};
+const carry=(at,dx,dy)=>{pos={x:at.x+dx,y:at.y+dy};spot()};
+const PARTS='button,input,label,a,#menus,#caps,#vol,#lcd,#views,#grip';
+for(const id of['top','foot'])grab($(id),PARTS,carry);
+/* double click on the top bar: maximize, and back again (VO) */
+$('top').ondblclick=e=>{if(!isNar()&&!e.target.closest(PARTS))$('wmax').click()};
+grab($('grip'),'',(at,dx,dy)=>{const st=document.documentElement.style,s=parseFloat(st.getPropertyValue('--s')),h=size.h;
+ size.w=Math.max(MIN.w,(at.w+dx)/s);size.h=Math.max(MIN.h,(at.h+dy)/s);
+ st.setProperty('--w',size.w+'px');st.setProperty('--h',size.h+'px');pos={x:at.x,y:at.y};spot();if(size.h!=h)tall()});
 /* minimize and close are there for the looks only (VO), just maximize works */
 $('wmax').onclick=()=>{big=!big;fit()};$('lib').onclick=()=>document.body.classList.toggle('lib');
 addEventListener('resize',fit);
@@ -349,14 +377,38 @@ lcd();if(sel)see(sel);
 /* keeps the LCD pixel grid aligned to real screen pixels */
 {const g=()=>{const d=devicePixelRatio||1;document.documentElement.style.setProperty('--g',Math.max(3,Math.round(3*d))/d+'px')};g();addEventListener('resize',g)}
 
+/* ---------- SCROLL BARS ---------- */
+/* The browser draws the bars of #body, but the clicks on them are handled here, on invisible strips on top.
+   Over its own scroll bars the browser insists on its own cursor. BTN = arrow button, 20 = shortest thumb (site.css) */
+{const b=$('body'),BTN=14;
+ const fitBars=()=>{const w=b.offsetWidth-b.clientWidth,h=b.offsetHeight-b.clientHeight;$('sv').hidden=!w;$('sh').hidden=!h;$('sv').style.bottom=h+'px';$('sh').style.right=w+'px'};
+ new ResizeObserver(fitBars).observe(b);
+ const bar=(el,at,size,full,top,from,len)=>{
+  const max=()=>b[full]-b[size];
+  /* everything in layout pixels: position of the mouse on the bar, length of the track, start and length of the thumb */
+  const read=e=>{const r=el.getBoundingClientRect(),z=r[len]/b[size],p=(e[at]-r[from])/z,T=b[size]-2*BTN,L=Math.min(T,Math.max(20,T*b[size]/b[full]));return{p,z,T,L,s:BTN+(max()?b[top]/max()*(T-L):0)}};
+  el.onmousedown=e=>e.preventDefault();
+  el.onpointerdown=e=>{if(e.button||max()<=0)return;el.setPointerCapture(e.pointerId);let last=e,timer=0;
+   const a=read(e),was=b[top],d=a.p<BTN?-1:a.p>BTN+a.T?1:0;
+   el.onpointermove=m=>last=m;
+   if(d||a.p<a.s||a.p>a.s+a.L){
+    /* arrow: a few rows, track: almost a page, until the thumb is under the mouse. Repeats while held */
+    const way=d||(a.p<a.s?-1:1),go=()=>{const n=read(last),r=el.getBoundingClientRect(),on=last.clientX>=r.left&&last.clientX<r.right&&last.clientY>=r.top&&last.clientY<r.bottom;
+     if(on&&(d?n.p<BTN==d<0&&(d<0||n.p>BTN+n.T):way<0?n.p<n.s:n.p>n.s+n.L))b[top]+=way*(d?42:b[size]*.875)};
+    if(d)el.classList.add(d<0?'lo':'hi');
+    go();timer=setTimeout(()=>timer=setInterval(go,50),300)}
+   else el.onpointermove=m=>{b[top]=was+(m[at]-e[at])/a.z/(a.T-a.L)*max()};
+   el.onlostpointercapture=()=>{clearTimeout(timer);clearInterval(timer);el.classList.remove('lo','hi');el.onpointermove=el.onlostpointercapture=null}};
+  el.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const u=e.deltaMode==1?33:e.deltaMode==2?b.clientHeight:1,x=e.shiftKey&&!e.deltaX;b.scrollBy({left:(x?e.deltaY:e.deltaX)*u,top:x?0:e.deltaY*u})},{passive:false})};
+ bar($('sv'),'clientY','clientHeight','scrollHeight','scrollTop','top','height');
+ bar($('sh'),'clientX','clientWidth','scrollWidth','scrollLeft','left','width')}
+
 /* ---------- CURSOR ---------- */
 /* CUR_PX is the size of one cursor pixel: 1 = like the system cursor, 1.5 = half as big again */
 {const CUR_PX=1.5,c=$('cur');let kind='';
- /* over the native scrollbars the system cursor takes over: browsers send no movement while one is dragged */
- const onBar=e=>{const b=$('body');if(e.target!=b)return false;const r=b.getBoundingClientRect();return(e.clientX-r.left)/r.width>b.clientWidth/b.offsetWidth||(e.clientY-r.top)/r.height>b.clientHeight/b.offsetHeight};
- const move=e=>{if(e.pointerType!='mouse'||onBar(e)){c.hidden=true;document.documentElement.classList.remove('mc');return}
+ const move=e=>{if(e.pointerType!='mouse'){c.hidden=true;document.documentElement.classList.remove('mc');return}
   const d=devicePixelRatio||1,px=Math.max(1,Math.round(CUR_PX*d))/d,t=e.target.closest?e.target:document.body,
-   k=t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href]')?'hand':t.matches('input[type=text]')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
+   k=t.closest('#grip')?'corner':t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href]')?'hand':t.matches('input[type=text]')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
   if(k!=kind){kind=k;c.style.backgroundImage=`url("${img}")`}
   c.style.width=w*px+'px';c.style.height=h*px+'px';
   c.style.transform=`translate(${Math.round((e.clientX-x*px)*d)/d}px,${Math.round((e.clientY-y*px)*d)/d}px)`;
