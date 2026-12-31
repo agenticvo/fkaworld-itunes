@@ -71,9 +71,11 @@ const LINKS=[
 const SOCIAL=[
  ['VO @asapvo','https://www.instagram.com/asapvo/','lig'],
  ['SEELE @44_ohm','https://www.instagram.com/44_ohm/','lig']];
+const BIO='VO & SEELE ist ein Schweizer Musikprojekt, bestehend aus dem Rapper VO und dem Produzenten SEELE. Musikalisch verbindet das Projekt zeitgenössischen Berner Mundart-Rap mit Elementen aus Trap, Cloud-Rap und elektronischer Musik. Charakteristisch für die Texte sind gesellschaftskritische und satirische Beobachtungen des modernen Alltags, während die Produktionen auf reduzierte, druckvolle Beats setzen. Nach ersten Singles «mis läbe isch so geil» (2022) und «nice gsi bro» (2022) sowie einem Auftritt beim SRF Bounce Cypher (2023) wurde 2026 das Album «GLOUB NID AUS» veröffentlicht.';
 /* hide:1 keeps a section out of the sidebar; delete it to bring the section back. only:'phone' or only:'desk' shows it just there */
 const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
+ {h:'INFO',only:'phone',text:BIO,items:[]},
  {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}]]},
  {h:'LINKS',items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'SOCIAL MEDIA',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
