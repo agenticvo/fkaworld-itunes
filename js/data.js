@@ -1,0 +1,78 @@
+/* ---------- DATA: the discography, newest first (sources: yangboys, donniedarksome and alyxvancebitch on Bandcamp) ---------- */
+const BC='https://yangboys.bandcamp.com',DD='https://donniedarksome.bandcamp.com',AV='https://alyxvancebitch.bandcamp.com',VS='VO & SEELE',Y='Yangboy$';
+/* [title, artist, year, cover, [[song, length, bandcamp page], ...], genre, bandcamp address] - the last two are optional */
+const RELEASES=[
+ ['GLOUB NID AUS',VS,2026,'gloub-nid-aus',[['IGO','2:17','igo'],['GÄUD ISCH AUS','2:28','g-ud-isch-aus-2'],['VERRÜCKT','2:33','verr-ckt-2'],['FAMOUS','2:40','famous-2'],['PHONE OFF','2:48','phone-off-2'],["THE SECRET (DON'T BUY IT)",'3:18','the-secret-dont-buy-it'],['DU BISCH KE MA','2:07','du-bisch-ke-ma'],['BOOMERFIX CYPHER','2:03','boomerfix-cypher']]],
+ ['PHONE OFF',VS,2026,'phone-off',[['PHONE OFF','2:48','phone-off']]],
+ ['FAMOUS',VS,2026,'famous',[['FAMOUS','2:40','famous']]],
+ ['VERRÜCKT',VS,2026,'verrueckt',[['VERRÜCKT','2:33','verr-ckt']]],
+ ['GÄUD ISCH AUS',VS,2026,'gaeud-isch-aus',[['GÄUD ISCH AUS','2:28','g-ud-isch-aus']]],
+ ['DAS ISCH BÄRN',VS,2024,'das-isch-baern',[['DAS ISCH BÄRN','2:15','das-isch-b-rn']]],
+ ['GANG NÜM GA CHLAUE',VS,2023,'gang-nuem-ga-chlaue',[['GANG NÜM GA CHLAUE','3:07','gang-n-m-ga-chlaue']]],
+ ['Cypher23',VS,2023,'cypher23',[['FHG','1:42','fhg'],['MADLIB','3:21','madlib']]],
+ ['nice gsi bro (REMIX)',VS,2023,'nice-gsi-bro-remix',[['nice gsi bro (REMIX)','2:36','nice-gsi-bro-remix']]],
+ ['nice gsi bro',VS,2022,'nice-gsi-bro',[['nice gsi bro','2:23','nice-gsi-bro']]],
+ ['instaworld',VS,2022,'instaworld',[['instaworld','2:36','instaworld']]],
+ ['mis läbe isch so geil',VS,2022,'mis-laebe-isch-so-geil',[['mis läbe isch so geil','2:05','mis-l-be-isch-so-geil']]],
+ ['FKA Radio 2','VO',2021,'fka-radio-2',[['Echelon','2:34','echelon'],['Tiptop','3:22','tiptop'],['Unfunny (Feat. Yangboy$)','1:44','unfunny-feat-yangboy'],['Europapark','2:17','europapark'],['Clips','2:11','clips'],['And Your Art Bad (Feat. Yangboy$)','2:18','and-your-art-bad-feat-yangboy'],['Ine','2:44','ine'],['14','2:12','14'],['Plus 3','1:33','plus-3'],['Only Making (Feat. Yangboy$)','1:49','only-making-feat-yangboy'],['Red Eyes','1:55','red-eyes'],['Art Makes You (Feat. Yangboy$)','2:26','art-makes-you-feat-yangboy'],['Einig','2:09','einig'],['Wanted (Bonus Track)','2:35','wanted-bonus-track']]],
+ ['Tiptop','VO',2021,'tiptop',[['Tiptop','3:22','tiptop-2']]],
+ ['No Fear',Y,2020,'no-fear',[['No Fear','3:06','no-fear']]],
+ ['Bitte',Y,2019,'bitte',[['Bitte','3:44','bitte']]],
+ ['Meteo',Y,2019,'meteo',[['Meteo','2:33','meteo']]],
+ ['Älü',Y,2018,'aelue',[['Älü','2:59','l']]],
+ ['Mir Si Drunn',Y,2018,'mir-si-drunn',[['Mir Si Drunn','2:27','mir-si-drunn']]],
+ ['FKA Radio',Y,2017,'fka-radio',[['Unger (Feat. Jonny Bunko)','3:25','unger-feat-jonny-bunko'],['Grip A Mim Trigger (Feat. Jonny Bunko)','2:48','grip-a-mim-trigger-feat-jonny-bunko'],['Kali Linux (Jonny Bunko Solo)','4:28','kali-linux-jonny-bunko-solo'],['Ifjan Döl','4:02','ifjan-d-l'],['MaNit (Stanna Feature)','2:51','manit-stanna-feature'],['Streetrace in FKA','2:33','streetrace-in-fka'],['2602','3:13','2602'],['Rich (Feat. Jonny Bunko)','3:11','rich-feat-jonny-bunko'],['fkaisnothingforyou','3:18','fkaisnothingforyou'],['Mon Nom (Feat. Frère JJJ)','4:56','mon-nom-feat-fr-re-jjj']]],
+ ['Du Bisch',Y,2017,'du-bisch',[['Du Bisch','1:34','du-bisch']]],
+ ['ALEI','DONNIE DARKSOME',2017,'alei',[['ALEI','3:18','alei']],'Experimental',DD],
+ ['Easy Gedanke',Y,2017,'easy-gedanke',[['Easy Gedanke','2:30','easy-gedanke']]],
+ ['O.M.A.M.Y.U.A.Y.A.B. (od)',Y,2017,'omamyuayab-od',[['Intro','2:58','intro-2'],['Reder','2:36','reder-2'],['Wrung Leann 2000','4:22','wrung-leann-2000-2'],['Selectahoe','2:15','selectahoe-2'],['R.F.Y.L.','2:20','r-f-y-l-2'],['Weni Zit Ha','4:04','weni-zit-ha-2'],['dontlookatmesofunny','1:08','dontlookatmesofunny-2'],['Schuss Pt. I','1:57','schuss-pt-i-2'],['onlymakingartmakesudj','1:08','onlymakingartmakesudj-2'],['Schuss Pt. II','3:27','schuss-pt-ii-2'],['Dr Kaku','1:51','dr-kaku-2'],['Demi','3:13','demi-2'],['Ke (Feat. Jonny Bunko)','5:33','ke-feat-jonny-bunko-2'],['Outro','4:03','outro-2'],['Minus 3','2:25','minus-3'],['Reder (Instrumental)','2:33','reder-instrumental'],['Wrung Leann 2000 (Instrumental)','4:22','wrung-leann-2000-instrumental'],['Selectahoe (Instrumental)','2:15','selectahoe-instrumental'],['R.F.Y.L. (Instrumental)','2:21','r-f-y-l-instrumental'],['Weni Zit Ha (Instrumental)','4:03','weni-zit-ha-instrumental'],['Schuss Pt. I (Instrumental)','1:56','schuss-pt-i-instrumental'],['Schuss Pt. II (Instrumental)','3:27','schuss-pt-ii-instrumental'],['Dr Kaku (Instrumental)','1:51','dr-kaku-instrumental'],['Demi (Instrumental)','3:13','demi-instrumental'],['Ke (Instrumental)','5:33','ke-instrumental'],['Minus 3 (Instrumental)','2:25','minus-3-instrumental']]],
+ ['Only Making Art Makes You Unfunny And Your Art Bad',Y,2016,'only-making-art',[['Intro','1:07','intro'],['Reder','2:33','reder'],['Wrung Leann 2000','4:25','wrung-leann-2000'],['Selectahoe','1:50','selectahoe'],['R.F.Y.L.','2:24','r-f-y-l'],['Weni Zit Ha','3:37','weni-zit-ha'],['dontlookatmesofunny','1:35','dontlookatmesofunny'],['Schuss Pt. I','2:10','schuss-pt-i'],['onlymakingartmakesudj','1:02','onlymakingartmakesudj'],['Schuss Pt. II','3:05','schuss-pt-ii'],['Dr Kaku','1:51','dr-kaku'],['Demi','3:15','demi'],['Ke (Feat. Jonny Bunko)','5:03','ke-feat-jonny-bunko'],['Outro','3:56','outro']]],
+ ['Weni Zit Ha',Y,2016,'weni-zit-ha',[['Weni Zit Ha','4:04','weni-zit-ha-3'],['Weni Zit Ha (Instrumental)','4:03','weni-zit-ha-instrumental-3']]],
+ ['WAUD','DONNIE DARKSOME',2016,'waud',[['INTRO','1:49','intro'],['SÄG','4:09','s-g'],['RUÄ','3:57','ru'],['AUT','4:51','aut'],['GEBÜSCH','4:30','geb-sch'],['WAUD','4:27','waud'],['VILECH','4:43','vilech'],['OUTRO','2:05','outro']],'Experimental',DD],
+ ['CUMPILATION','AL¥X VANCE BITCH',2015,'cumpilation',[
+  ['Smarthoes (Daybreak Version)','3:27','smarthoes-daybreak-version'],
+  ['Rappers Are Cumming Feat. Donnie Darksome (Demo Version)','4:24','rappers-are-cumming-feat-donnie-darksome-demo-version'],
+  ['#AVB (Rage Against Roger Version)','3:47','avb-rage-against-roger-version'],
+  ['Blowing Pink Smoke (Softporn Version)','5:01','blowing-pink-smoke-softporn-version'],
+  ['Rom Di Prisco - Need For Speed II Main Menu (AL¥X VANCE BITCH Remix)','3:42','rom-di-prisco-need-for-speed-ii-main-menu-al-x-vance-bitch-remix-2'],
+  ['Miss Shiva - Dreams 2002 (Cosmic Gate Remix) (AL¥X VANCE BITCH Remix) (Low Fi Version)','3:47','miss-shiva-dreams-2002-cosmic-gate-remix-al-x-vance-bitch-remix-low-fi-version'],
+  ['Smarthoes Remixed Feat. REAVY HAIN','6:09','smarthoes-remixed-feat-reavy-hain-2'],
+  ['TEASER Live-Show ISC Club November 13','0:29','teaser-live-show-isc-club-november-13'],
+  ['Tits And Guns (Nuttertools Version)','4:57','tits-and-guns-nuttertools-version'],
+  ['Intro (Cleavage Edit)','3:12','intro-cleavage-edit'],
+  ['Smarthoes (After Noon Version)','2:49','smarthoes-after-noon-version'],
+  ['Smarthoes (Dini Mer Isch Schwul Skit)','0:53','smarthoes-dini-mer-isch-schwul-skit'],
+  ['#AVB (Rage Against Roger Version) - Remastered For Bandcamp','3:57','avb-rage-against-roger-version-remastered-for-bandcamp'],
+  ['Miss Shiva - Dreams 2002 (Cosmic Gate Remix) (AL¥X VANCE BITCH Remix) -Twerkable Edit','5:03','miss-shiva-dreams-2002-cosmic-gate-remix-al-x-vance-bitch-remix-twerkable-edit'],
+  ['Blowing Pink Smoke (Remustard Softporn Version)','3:25','blowing-pink-smoke-remustard-softporn-version'],
+  ['Blowing Pink Smoke (Don Zebra Edit)','2:43','blowing-pink-smoke-don-zebra-edit'],
+  ['Rom Di Prisco - Need For Speed II Main Menu (AL¥X VANCE BITCH Remix) - Remastered For Bandcamp','3:47','rom-di-prisco-need-for-speed-ii-main-menu-al-x-vance-bitch-remix-remastered-for-bandcamp'],
+  ['Rom Di Prisco - Need For Speed II Main Menu (AL¥X VANCE BITCH Remix) - Eurodance Edit','2:40','rom-di-prisco-need-for-speed-ii-main-menu-al-x-vance-bitch-remix-eurodance-edit'],
+  ['Voodoo & Serano - Slide To The Vibe (AL¥X VANCE BITCH Remix) - Main Track','3:02','voodoo-serano-slide-to-the-vibe-al-x-vance-bitch-remix-main-track'],
+  ['Voodoo & Serano - Slide To The Vibe (AL¥X VANCE BITCH Remix) - Tropical Cheerleader Audition','5:50','voodoo-serano-slide-to-the-vibe-al-x-vance-bitch-remix-tropical-cheerleader-audition'],
+  ['Rappers Are Cumming Feat. Donnie Darksome (Demo Version) (Instrumental)','4:18','rappers-are-cumming-feat-donnie-darksome-demo-version-instrumental']],'Electronic',AV]];
+/* releases with MP3s in audio/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
+const AUDIO=['gloub-nid-aus'];
+/* singles that play the album's file: cover slug of the single -> file */
+const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02'};
+const tracks=[];
+RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],rel)=>songs.forEach(([name,time,slug],i)=>tracks.push({id:tracks.length+1,rel,n:i+1,name,time,sec:time.split(':').reduce((a,b)=>a*60+ +b,0),artist,album,year,genre,cover:`covers/${cover}.jpg`,url:`${base}/track/${slug}`,single:songs.length==1||album=='Weni Zit Ha',on:true,
+ file:AUDIO.includes(cover)?`audio/${cover}/${String(i+1).padStart(2,'0')}.mp3`:SAME[cover]?`audio/${SAME[cover]}.mp3`:''})));
+/* song links: fka.world/song/phone-off. If a name exists twice, the newest release gets the plain link, the others -2, -3 */
+{const seen={};tracks.forEach(t=>{const s=t.name.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ seen[s]=(seen[s]||0)+1;t.slug=seen[s]>1?s+'-'+seen[s]:s})}
+const relOf=t=>RELEASES.findIndex(r=>r[0]==t);
+const LINKS=[
+ ['Spotify','https://open.spotify.com/artist/0cov2eK8LSsUSYS1qZYFkT','lspot'],
+ ['Apple Music','https://music.apple.com/us/artist/vo/1403843546','lapple'],
+ ['YouTube','https://www.youtube.com/@asapvoFKA','lyt'],
+ ['Bandcamp','https://yangboys.bandcamp.com/','lbc'],
+ ['MX3.ch','https://mx3.ch/vo','lmx']];
+/* hide:1 keeps a section out of the sidebar; delete it to bring the section back */
+const SIDE=[
+ {h:'MEDIATHEK',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
+ {h:'LINKS',items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
+ {h:'GERÄTE',hide:1,fold:1,open:1,items:[['dev',"VO's Player",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
+ {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
+/* what each sidebar item shows; anything not listed is empty */
+const SHOW={music:()=>true,dev:()=>true,cd:t=>t.rel==0,radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

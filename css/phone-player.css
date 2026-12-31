@@ -1,0 +1,41 @@
+/* PARKED, not loaded: the phone player layout. To bring it back, put this in place of the phone block in site.css.
+   Written before the columns became movable: --cols now comes from setCols() in app.js and needs adapting for .nar */
+/* phone: one screen, player on top and the scrolling library below.
+   #top and #foot are static here, so their children are placed relative to #win */
+#l3{display:none}
+#lm:disabled{opacity:1}
+.nar{--row:26px;--cols:28px minmax(0,1fr) 36px}
+.nar #win{border:0;border-radius:0;box-shadow:none;grid-template:202px minmax(0,1fr) 0/minmax(0,1fr)}
+.nar #top,.nar #foot{grid-column:1;position:static}
+.nar #top{background:linear-gradient(#c6c6c4,#b1b1b1 45%,#979596)}
+.nar #foot{border:0;box-shadow:none;background:none}
+.nar :is(#menus,#title,.cap,#caps,#stat,#grip,#art,.c2 b){display:none}
+.nar #lcd{left:8px;right:8px;top:32px;height:62px}
+.nar #l1{left:10px;right:10px;top:4px;font-size:12px;font-weight:700;line-height:15px}
+.nar #l3{display:block;left:10px;right:10px;top:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:12px;color:#4c5338}
+.nar #l2{left:22px;right:22px;top:33px}
+.nar #bar{left:22px;right:22px;bottom:5px;height:9px}
+.nar #bar::before{content:"";position:absolute;inset:-8px 0}
+.nar :is(#lm,#lx){top:auto;bottom:5px}
+.nar #transport{left:0;right:0;top:121px;justify-content:center;gap:12px}
+.nar .knob{zoom:1.4}
+.nar #vol{left:calc(50% - 49px);width:98px;top:102px;gap:4px}
+.nar #vol input{flex:1;width:auto}
+.nar #lib{display:grid;left:8px;top:6px;width:50px;height:20px}
+.nar #fl{display:contents}
+.nar #fl .btn{position:absolute;top:133px;width:30px;height:20px;margin:0;border-radius:2px}
+.nar #shuf{left:max(6px,calc(50% - 114px))}.nar #rep{right:max(6px,calc(50% - 114px))}
+.nar #search{left:66px;right:8px;width:auto;top:6px;height:20px}
+.nar #views{left:50%;right:auto;translate:-50%;top:172px;height:23px}
+.nar #views button{width:30px}.nar #views button>*{zoom:1.25}
+.nar #q{font-size:11px}
+.nar #list{grid-row:2;grid-template:16px minmax(0,1fr)/minmax(0,1fr) 0}.nar #body::-webkit-scrollbar{width:0}.nar #body{scrollbar-width:none}
+.nar #head{height:16px;line-height:15px;padding-right:0}
+.nar .r>:nth-child(n+4){display:none}
+.nar .av{--cols:22px minmax(0,1fr) 34px}.nar .g{grid-template-columns:88px minmax(0,1fr)}.nar .av #head{grid-template-columns:88px var(--cols)}
+.nar .av #head>:nth-child(n+5){display:none}.nar .av #head>:nth-child(4){display:block}
+.nar .cv>div{padding:5px 1px 2px}
+.nar #side{position:absolute;z-index:9;left:0;top:202px;bottom:0;width:170px;display:none;box-shadow:3px 0 6px #0004}
+.nar.lib #side{display:flex}
+.nar .it,.nar .it[aria-current=true]{height:28px}.nar .it span{line-height:28px}
+

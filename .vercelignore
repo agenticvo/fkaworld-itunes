@@ -1,0 +1,11 @@
+.git
+.gitignore
+.claude
+.vercel
+CLAUDE*.md
+README.md
+LICENSE*
+serve.py
+css/phone-player.css
+audio/README.txt
+.env*

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c6c6c4">
+<title>fka.world</title>
+<meta name="description" content="fka.world: die Diskografie von VO &amp; SEELE, Yangboy$, DONNIE DARKSOME und AL¥X VANCE BITCH.">
+<!-- song links live under /song/, so all paths must start at the root -->
+<base href="/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+
+<main id="win" aria-label="fka.world Mediathek">
+<header id="top">
+  <nav id="menus" aria-label="Menü"></nav>
+  <h1 id="title">fka.world</h1>
+  <div id="caps"><button id="wmin" disabled aria-label="Minimieren" data-i="cmin"></button><button id="wmax" aria-label="Maximieren" data-i="cmax"></button><button id="wclose" disabled aria-label="Schließen" data-i="cx"></button></div>
+  <div id="transport"><button id="prev" class="knob" aria-label="Vorheriger Titel" data-i="prev"></button><button id="play" class="knob" aria-label="Wiedergabe"></button><button id="next" class="knob" aria-label="Nächster Titel" data-i="next"></button></div>
+  <div id="vol"><i data-i="spk"></i><input id="volume" type="range" min="0" max="100" value="78" autocomplete="off" aria-label="Lautstärke"><i data-i="spk2"></i></div>
+  <div id="lcd"><i id="lm" data-i="lp"></i><svg id="logo" role="img" aria-label="fka.world" viewBox="199 159 947 440"><path fill="currentColor" d="M200 271Q672 49 1144 271Q1146 274 1142 273Q672 119 203 273Q198 274 200 271Z"/><path fill="currentColor" d="M202 377H258C258 308 292 279 386 279C410 279 432 281 449 284V350C436 347 422 346 408 346C378 346 363 354 363 377H449V439H364V590H258V439H202ZM486 282H593V454L686 377H816L714 459L822 590H701L636 507L593 543V590H486Z"/><path fill="currentColor" fill-rule="evenodd" d="M833 450C840 398 888 369 988 369C1092 369 1138 407 1138 470V540C1138 560 1141 577 1146 590H1038C1036 580 1036 570 1036 559C1018 585 985 598 935 598C865 598 826 572 826 527C826 485 860 466 925 463L1031 457C1031 436 1016 426 986 426C957 426 942 434 941 450ZM1032 497L965 502C943 504 933 511 933 523C933 537 946 544 969 544C1008 544 1032 527 1032 497Z"/></svg><div id="l1" aria-live="polite"></div><div id="l3"></div><div id="l2"><span id="t0"></span><a id="bc" target="_blank" rel="noopener" hidden>Auf Bandcamp hören</a><span id="t1"></span></div><div id="bar"><div id="fill"></div></div></div>
+  <div id="views"><button id="vl" aria-pressed="false" aria-label="Als Liste" data-i="v1"></button><button id="va" aria-pressed="true" aria-label="Als Alben" data-i="v2"></button><button id="vf" aria-pressed="false" aria-label="Cover Flow" data-i="v3"></button></div>
+  <label id="search"><i data-i="mag"></i><input id="q" type="text" aria-label="Titel suchen" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<aside id="side" aria-label="Mediathek"></aside>
+<div id="srz"></div>
+<section id="list" aria-label="Titel">
+  <div id="flow" tabindex="0" role="group" aria-label="Cover Flow, Pfeiltasten wechseln das Album" hidden><div id="covers"></div><div id="ft" aria-live="polite"><b></b><span></span></div><input id="fbar" type="range" min="0" step="1" aria-label="Alben durchblättern"></div>
+  <div id="head" class="r"></div>
+  <div id="body" role="listbox" aria-label="Titel" tabindex="0"></div>
+</section>
+
+<footer id="foot">
+  <div id="stat"></div>
+  <button id="lib" class="btn">Mediathek</button>
+  <div id="fl"><button id="shuf" class="btn" aria-label="Zufällige Wiedergabe" aria-pressed="false" data-i="shuf"></button><button id="rep" class="btn" aria-label="Wiederholen" aria-pressed="false" data-i="rep"></button><button id="art" class="btn" aria-label="Cover einblenden" aria-pressed="false" data-i="art"></button></div>
+  <i id="grip" data-i="grip"></i>
+</footer>
+</main>
+<div id="fx"></div>
+<div id="cur" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script></body></html>
