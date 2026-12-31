@@ -52,7 +52,7 @@ const RELEASES=[
   ['Voodoo & Serano - Slide To The Vibe (AL¥X VANCE BITCH Remix) - Tropical Cheerleader Audition','5:50','voodoo-serano-slide-to-the-vibe-al-x-vance-bitch-remix-tropical-cheerleader-audition'],
   ['Rappers Are Cumming Feat. Donnie Darksome (Demo Version) (Instrumental)','4:18','rappers-are-cumming-feat-donnie-darksome-demo-version-instrumental']],'Electronic',AV]];
 /* releases with MP3s in audio/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
-const AUDIO=['gloub-nid-aus'];
+const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation'];
 /* singles that play the album's file: cover slug of the single -> file */
 const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02'};
 const tracks=[];
@@ -77,9 +77,11 @@ const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
  {h:'INFO',only:'phone',text:BIO,items:[]},
  {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}]]},
- {h:'LINKS',items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
- {h:'SOCIAL MEDIA',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
- {h:'GERÄTE',hide:1,fold:1,open:1,items:[['dev',"VO's Player",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
+ {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"SEELE'S iPod Touch",'touch',{tri:1,ej:1}],['classic',"VO's iPod Classic",'player',{tri:1,ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
+ /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
+ {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
+ {h:'LINKS',fold:1,open:1,items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
+ {h:'SOCIAL MEDIA',only:'phone',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
 /* what each sidebar item shows; anything not listed is empty */
-const SHOW={music:()=>true,dev:()=>true,cd:t=>t.rel==0,radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};
+const SHOW={music:()=>true,cd:t=>t.rel==relOf('GLOUB NID AUS'),radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

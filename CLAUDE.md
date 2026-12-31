@@ -22,19 +22,23 @@ The player is desktop only for now (VO's decision); phones will get something of
 A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 
 ## Decisions already made
-- All views show the same columns in the same order (`ORDER`, `W` in `app.js`); the album view only leaves out Album. Columns can be resized and moved, the sidebar can be resized (110 to 280 px); a reload resets both.
+- All views show the same columns in the same order (`ORDER`, `W` in `app.js`); the album view only leaves out Album. Its covers scroll away with their songs, they do not stick to the top (VO). Columns can be resized and moved, the sidebar can be resized (110 to 280 px); a reload resets both.
 - Own pixel cursors, a bit larger than normal: drawings in `icons.js` (`CURSORS`), size `CUR_PX` at the end of `app.js`.
 - Look: accurate to the original, glossy and smooth. A dithered 8-bit version was rejected.
-- Devices and Playlists are hidden for now (`hide:1` in `SIDE`), not deleted.
+- Preset playlists are hidden (`hide:1` in `SIDE`), not deleted. Visitors make their own with the + button: drag songs onto one, double click renames, Delete removes the selected song or playlist (playlists only with Delete, not Backspace). Emptying a playlist's name and pressing Enter also deletes it. Never a browser dialog (VO). Playlists always open in the list view; the view buttons change that only until the playlist is left (VO). No right-click menu yet (VO). Geräte (two iPods, one CD) are desktop only: selectable; the iPods are empty, the CD is GLOUB NID AUS and plays. Empty pages stay completely blank.
 - The interface is in German, worded like the German iTunes of 2006 (Mediathek, Titel, Länge, Interpret), with ß.
 - Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Info (`BIO` in `data.js`) and Dokumente with "Mitarbeitendengespräch.docx", a joke link to VO's MAG form in `mag/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
+- On desktop, bio and social media are not in the sidebar but in a pop-up: Hilfe > Info (`about` in `app.js`).
 - `google478da4299b1881ab.html` proves to Google that fka.world is VO's (Search Console). Keep it.
-- Import CD, Eject and "+" buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
+- The window cannot be moved (VO): it is either small and centered or maximized.
+- Import CD and Eject buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
+- Stored in the visitor's browser (localStorage, MEMORY block in `app.js`): playlists, unticked songs, folded sections, view, last played song and position. Not stored (VO): columns, sorting, last page; every visit starts at Musik.
+- Shuffle covers all songs of the view, each once per round, also those without a file (VO); when the player moves on by itself it skips those. Repeat has three states: off, all, one.
 - No Bandcamp embed. We host our own MP3s.
 - Lyrics and titles in Bernese German are intentional. Never correct the spelling.
 
 ## Status
-Real playback works for GLOUB NID AUS and its four singles (local files). All other songs show "Auf Bandcamp hören" instead.
+Real playback works for all 124 songs (local files, MP3 320 from Bandcamp). "Auf Bandcamp hören" only appears for releases without files.
 
 ## Local test server
 `python serve.py`, then http://localhost:8123. Opening `index.html` directly or using `python -m http.server` does not work:

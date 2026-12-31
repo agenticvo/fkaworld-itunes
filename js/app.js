@@ -1,5 +1,5 @@
 /* ---------- STATE ---------- */
-let src='music',albums=true,flow=false,pane=false,sel=null,sort='id',dir=1,play=null,big=false,shuf=false,rep=false,pos=[0,0];
+let src='music',albums=true,flow=false,pane=false,sel=null,sort='id',dir=1,play=null,big=false,shuf=false,rep=0;
 const au=new Audio,dur=()=>isFinite(au.duration)?au.duration:play.t.sec;
 const isNar=()=>document.body.classList.contains('nar');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -13,20 +13,42 @@ const COLS=()=>[...albums?[['id','Album'],['n','']]:[['id','']],...cols().map(k=
 function setCols(){const c=['n',...cols()],s=$('list').style;s.setProperty('--cols',c.map(k=>k=='name'&&!W.name?'minmax(90px,1fr)':W[k]+'px').join(' ')+(W.name?' minmax(0,1fr)':' 0px'));
  s.setProperty('--cw',W.cover+'px');s.setProperty('--tw',c.reduce((a,k)=>a+(W[k]||90),0)+'px')}
 const cmp=(a,b,k)=>typeof a[k]=='string'?a[k].localeCompare(b[k],'de'):a[k]-b[k];
-const view=()=>{const q=$('q').value.trim().toLowerCase(),byRel=['id','artist','year','genre'].includes(sort);
- return tracks.filter(SHOW[src]||(()=>false)).filter(t=>!q||[t.name,t.artist,t.album,t.year].join(' ').toLowerCase().includes(q))
+/* ---------- MEMORY ---------- */
+/* Kept in the visitor's browser: playlists, unticked songs, folded sections, view, last played song with its position.
+   Not kept on purpose (VO): columns, sorting and the last page; everybody starts at Musik */
+const put=(k,v)=>{try{localStorage.setItem('fka-'+k,JSON.stringify(v))}catch{}};
+const got=k=>{try{return JSON.parse(localStorage.getItem('fka-'+k))}catch{return null}};
+const keepOff=()=>put('off',tracks.filter(t=>!t.on).map(key)),keepShut=()=>put('shut',SIDE.filter(g=>g.fold&&!g.hide&&!g.open).map(g=>g.h));
+let lastAt=0;
+const keepLast=()=>{if(!play?.t.file||!au.duration||!au.played.length)return;lastAt=Date.now();put('last',{k:key(play.t),p:au.duration-au.currentTime<3?0:Math.floor(au.currentTime)})};
+
+/* ---------- PLAYLISTS ---------- */
+/* the visitor's own playlists, kept in their browser: {id, name, t: song keys in order}. A key is cover slug / track number */
+const key=t=>t.cover.slice(7,-4)+'/'+t.n;
+const readLists=()=>{const l=got('playlists');return Array.isArray(l)?l.filter(l=>l?.id&&Array.isArray(l.t)):[]};
+let lists=readLists(),edit=null;
+const keep=()=>put('playlists',lists);
+/* changed in another tab: take it over, otherwise this tab would overwrite it later */
+addEventListener('storage',e=>{if(e.key!='fka-playlists'||edit!=null)return;lists=readLists();if(src.startsWith('pl')&&!mine())src='music';all()});
+const mine=()=>lists.find(l=>l.id==src);
+const inSrc=()=>{const l=mine();return l?t=>l.t.includes(key(t)):SHOW[src]||(()=>false)};
+const view=()=>{const l=mine();if(l&&sort=='id'){const V=viewAll();return V.sort((a,b)=>(l.t.indexOf(key(a))-l.t.indexOf(key(b)))*dir)}return viewAll()};
+const viewAll=()=>{const q=$('q').value.trim().toLowerCase(),byRel=['id','artist','year','genre'].includes(sort);
+ return tracks.filter(inSrc()).filter(t=>!q||[t.name,t.artist,t.album,t.year].join(' ').toLowerCase().includes(q))
  .sort((a,b)=>albums?(byRel?cmp(a,b,sort=='id'?'rel':sort)*dir||a.id-b.id:a.rel-b.rel||cmp(a,b,sort)*dir||a.id-b.id):cmp(a,b,sort)*dir||a.id-b.id)};
 const mark=t=>play?.t==t&&t.file?'sp':'';
 const cur=()=>play?.t||sel||tracks[0];
 
 /* the logo from the LCD again, on top of the sidebar; only phones show it */
 const LOGO=$('logo').outerHTML.replace('id="logo"','class="slogo"');
-function side(){$('side').innerHTML='<div id="nav">'+LOGO+SIDE.map((g,gi)=>g.hide?'':`<section class="${g.only||''}"><h2>${g.fold?`<button data-fold="${gi}" aria-expanded="${!!g.open}">${ic(g.open?'td':'tr')}${g.h}</button>`:g.h}</h2>${g.text?`<p>${esc(g.text)}</p>`:g.fold&&!g.open?'':g.items.map(([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:`<button class="it" data-src="${id}" aria-current="${id==src}">${o.tri?ic('tr',1,'tri'):''}${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs'):''}</button>`).join('')||'<p>Noch keine Wiedergabelisten</p>'}</section>`).join('')+'</div>'+(pane?`<div id="pane"><b>${play?'Aktueller Titel':'Ausgewählter Titel'}</b><img src="${cur().cover}" alt="Cover: ${esc(cur().album)}" draggable="false"></div>`:'')}
+const item=([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:id==edit?`<div class="it" aria-current="true">${ic(i)}<input id="ren" type="text" value="${esc(n)}" maxlength="60" aria-label="Name der Wiedergabeliste" autocomplete="off" spellcheck="false"></div>`:`<button class="it" data-src="${id}" aria-current="${id==src}" title="${esc(n)}">${o.tri?ic('tr',1,'tri'):''}${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs',.8):''}</button>`;
+const own=()=>lists.map(l=>[l.id,l.name,'plist']);
+function side(){$('side').innerHTML='<div id="nav">'+LOGO+SIDE.map((g,gi)=>g.hide||g.own&&!lists.length?'':`<section class="${g.only||''}${g.fold&&!g.open?' shut':''}"><h2>${g.fold?`<button data-fold="${gi}" aria-expanded="${!!g.open}">${ic(g.open?'td':'tr')}${g.h}</button>`:g.h}</h2>${g.text?`<p>${esc(g.text)}</p>`:(g.own?own():g.items).map(item).join('')}</section>`).join('')+'</div>'+(pane?`<div id="pane"><b>${play?'Aktueller Titel':'Ausgewählter Titel'}</b><img src="${cur().cover}" alt="Cover: ${esc(cur().album)}" draggable="false"></div>`:'')}
 let colDrag=null;
 function head(){$('list').classList.toggle('av',albums);$('list').classList.toggle('cf',flow);$('flow').hidden=!flow;setCols();$('head').innerHTML=COLS().map(([k,l])=>`<button data-k="${k}" aria-label="Sortieren nach ${l||'Nummer'}"${k==sort?' data-on':''}${k==colDrag?' class="mv"':''}>${k==sort?ic(dir>0?'up':'down',1,'ar'):''}${l}<i class="rz"></i></button>`).join('')+'<span></span>';$('head').scrollLeft=$('body').scrollLeft}
 const text=k=>t=>`<span title="${esc(t[k])}">${esc(t[k])}</span>`;
 const CELL={name:t=>`<span class="c2"><b data-ck>${ic(t.on?'on':'no')}</b><span title="${esc(t.name)}">${esc(t.name)}</span></span>`,sec:t=>`<span class="c3">${t.time}</span>`,artist:text('artist'),album:text('album'),year:t=>`<span>${t.year}</span>`,genre:text('genre')};
-const row=t=>`<div class="r ${t.on?'':'off'}" role="option" id="r${t.id}" data-n="${t.id}" aria-selected="${sel==t}"><span class="c1">${t.n}<i>${mark(t)?ic(mark(t)):''}</i></span>${cols().map(k=>CELL[k](t)).join('')}<span></span></div>`;
+const row=t=>`<div class="r ${t.on?'':'off'}" role="option" id="r${t.id}" data-n="${t.id}" aria-selected="${sel==t}"><span class="c1">${mine()?mine().t.indexOf(key(t))+1:t.n}<i>${mark(t)?ic(mark(t)):''}</i></span>${cols().map(k=>CELL[k](t)).join('')}<span></span></div>`;
 function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar(),rh=nar?26:14,H=Math.ceil(b.clientHeight/rh);
  const blank=n=>('<div class="r" aria-hidden="true">'+'<span></span>'.repeat(cols().length+2)+'</div>').repeat(Math.max(0,n));
  let h='',used=0;
@@ -34,7 +56,7 @@ function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar(),rh=nar?26:1
    h+=`<div class="g" role="group" aria-label="${esc(t.album)}"><div class="cv"><div><img src="${t.cover}" alt="" loading="lazy" draggable="false"><b title="${esc(t.album)}">${esc(t.album)}</b><span>${esc(t.artist)}</span></div></div><div>${g.map(row).join('')}${blank(n-g.length)}</div></div>`;i=j}
   if(H>used)h+=`<div class="g"><div class="cv"></div><div>${blank(H-used)}</div></div>`}
  else h=V.map(row).join('')+blank(H-V.length);
- b.innerHTML=h+(V.length?'':`<div id="none">${$('q').value?'Keine Titel gefunden':'Hier ist noch nichts'}</div>`);
+ b.innerHTML=h+(V.length||!$('q').value?'':'<div id="none">Keine Titel gefunden</div>');
  $('head').style.paddingRight=b.offsetWidth-b.clientWidth+'px';
  b.scrollTop=y;sel?b.setAttribute('aria-activedescendant','r'+sel.id):b.removeAttribute('aria-activedescendant');
  if(flow)flowBuild(V);
@@ -86,27 +108,50 @@ function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P
  $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url)$('bc').href=play.t.url;
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
  $('bar').hidden=$('lm').hidden=!F;
- const on=F&&!au.paused;if($('play').dataset.k!=on){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe')}}
-const all=()=>{side();head();list();lcd()};
+ /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
+ const on=F&&!au.paused;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe')}}
+const all=()=>{srcView();side();head();list();lcd()};
 const refresh=()=>{pane&&side();list();lcd()};
 
 /* ---------- ACTIONS ---------- */
 /* One <audio> element. play.t is the song in the display; songs without a file only show their Bandcamp link */
 const see=t=>$('r'+t.id)?.scrollIntoView({block:'nearest'});
 const link=t=>t?'/song/'+t.slug:'/';
-function load(t){play=t?{t}:null;if(t)sel=t;
+const address=t=>{history.replaceState(null,'',link(t));document.title=t?`${t.name} – fka.world`:'fka.world'};
+/* quiet: only put the song into the display, without selecting it or changing the address */
+function load(t,quiet){play=t?{t}:null;if(t&&!quiet)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
- history.replaceState(null,'',link(t));document.title=t?`${t.name} – fka.world`:'fka.world';
+ if(!quiet)address(t);
  if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,sizes:'480x480',type:'image/jpeg'}]}):null}
 const go2=()=>au.play().catch(()=>lcd());
-function start(t){if(!t)return;load(t);if(t.file)go2();refresh();see(t)}
+/* a song chosen by hand starts a new shuffle round */
+function start(t,inDeck){if(!t)return;if(!inDeck)deckKey='';load(t);if(t.file)go2();refresh();see(t)}
 function pause(){au.pause()}
-function toggle(){if(play&&!au.paused)return pause();if(play?.t.file&&(!sel||sel==play.t))return go2();start(sel||view().find(t=>t.on&&t.file))}
-function step(d){if(d<0&&play?.t.file&&au.currentTime>3){au.currentTime=0;return}
+function toggle(){if(play&&!au.paused)return pause();if(play?.t.file&&(!sel||sel==play.t))return go2();if(shuf&&!sel&&!play)return void step(1,true);start(sel||view().find(t=>t.on&&t.file))}
+/* Shuffle: deck is the current view in random order, each song once. It covers all songs, also those without a file.
+   auto = the player moves on by itself: it skips songs without a file, otherwise the music would stop there */
+let deck=[],deckKey='';
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function stepShuf(d,auto){const V=view().filter(t=>t.on),k=V.map(t=>t.id).sort((a,b)=>a-b).join(),now=play?.t;if(!V.length)return null;
+ const others=()=>mix(V.filter(t=>t!=now)),had=V.includes(now);
+ if(k!=deckKey){deckKey=k;deck=had?[now,...others()]:others()}
+ let i=deck.indexOf(now);
+ if(d<0)return deck[(i<0?0:i-1+deck.length)%deck.length];
+ const find=()=>deck.findIndex((t,j)=>j>i&&(!auto||t.file));
+ let j=find();
+ if(j<0){if(auto&&!rep)return null;deck=others();if(had)deck.push(now);i=-1;j=find();if(j<0)return null}
+ /* pull the found song forward, so that "back" returns to the one really heard */
+ const[t]=deck.splice(j,1);deck.splice(i+1,0,t);return t}
+function step(d,auto){if(d<0&&play?.t.file&&au.currentTime>3){au.currentTime=0;return}
+ if(shuf){const t=stepShuf(d,auto);if(t)start(t,true);return t}
  const V=view().filter(t=>t.on&&t.file||t==play?.t);if(!V.length)return;const i=V.indexOf(play?.t);
- start(shuf?V[Math.floor(Math.random()*V.length)]:V[i<0?0:(i+d+V.length)%V.length])}
-au.ontimeupdate=au.ondurationchange=au.onplay=au.onpause=()=>lcd();
-au.onended=()=>{const V=view().filter(t=>t.on&&t.file);if(!rep&&!shuf&&V.at(-1)==play?.t){load(null);refresh()}else step(1)};
+ start(V[i<0?0:(i+d+V.length)%V.length])}
+au.preload='metadata';
+au.ondurationchange=()=>lcd();au.ontimeupdate=()=>{lcd();if(!au.paused&&Date.now()-lastAt>3000)keepLast()};
+au.onplay=()=>{address(play?.t);lcd()};au.onpause=()=>{keepLast();lcd()};addEventListener('pagehide',keepLast);
+/* rep: 0 = off, 1 = the whole list, 2 = just this song */
+au.onended=()=>{if(rep==2){au.currentTime=0;return go2()}
+ const V=view().filter(t=>t.on&&t.file);if(shuf?!step(1,true):!rep&&V.at(-1)==play?.t){load(null);refresh()}else if(!shuf)step(1)};
 au.onerror=()=>{if(play){play.t.file='';refresh()}};
 /* squared, because ears hear loudness that way */
 const vol=()=>au.volume=($('volume').value/100)**2;$('volume').oninput=vol;vol();
@@ -119,8 +164,13 @@ $('q').oninput=()=>{$('body').scrollTop=0;list()};
 const seek=e=>{if(play?.t.file){const r=$('bar').getBoundingClientRect();au.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*dur();lcd()}};
 $('bar').onpointerdown=e=>{$('bar').setPointerCapture(e.pointerId);seek(e);$('bar').onpointermove=seek};
 $('bar').onpointerup=$('bar').onpointercancel=()=>$('bar').onpointermove=null;
-for(const[id,f]of[['shuf',()=>shuf=!shuf],['rep',()=>rep=!rep],['art',()=>{pane=!pane;side();return pane}]])$(id).onclick=()=>$(id).setAttribute('aria-pressed',f());
-const setView=(a,f=false)=>{albums=a;flow=f;$('vl').setAttribute('aria-pressed',!a&&!f);$('vf').setAttribute('aria-pressed',f);$('va').setAttribute('aria-pressed',a);$('body').scrollTop=0;if(!COLS().some(([k])=>k==sort)){sort='id';dir=1}head();list();sel&&see(sel)};
+for(const[id,f]of[['shuf',()=>{deckKey='';return shuf=!shuf}],['rep',()=>{rep=(rep+1)%3;$('rep').innerHTML=ic(rep==2?'rep1':'rep');$('rep').title=['Wiederholen: aus','Wiederholen: alle','Wiederholen: ein Titel'][rep];$('rep').setAttribute('aria-label',$('rep').title);return rep>0}],['art',()=>{pane=!pane;side();return pane}]])$(id).onclick=()=>$(id).setAttribute('aria-pressed',f());
+/* Playlists always open as a list (VO). The buttons change that only until the playlist is left; it is not stored.
+   libView is the view of everything else, it comes back when the playlist is left */
+let libView=[albums,flow],viewSrc=src;
+const useView=(a,f)=>{albums=a;flow=f;$('vl').setAttribute('aria-pressed',!a&&!f);$('vf').setAttribute('aria-pressed',f);$('va').setAttribute('aria-pressed',a);if(!COLS().some(([k])=>k==sort)){sort='id';dir=1}};
+const srcView=()=>{if(src==viewSrc)return;viewSrc=src;useView(...mine()?[false,false]:libView)};
+const setView=(a,f=false)=>{useView(a,f);if(!mine()){libView=[a,f];put('view',f?'flow':a?'album':'list')}$('body').scrollTop=0;head();list();sel&&see(sel)};
 $('vl').onclick=()=>setView(false);$('va').onclick=()=>setView(true);$('vf').onclick=()=>setView(false,true);
 const goCur=()=>{const t=play?.t;if(t){src='music';sel=t;$('q').value='';all();see(t)}};
 $('body').onscroll=()=>$('head').scrollLeft=$('body').scrollLeft;
@@ -144,52 +194,86 @@ $('srz').onpointerdown=e=>{if(e.button)return;const h=$('srz'),s=parseFloat(docu
  h.onpointermove=m=>$('win').style.setProperty('--side',Math.round(Math.max(110,Math.min(280,w+(m.clientX-x)/s)))+'px');
  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;list()}};
 $('head').onclick=e=>{if(colMoved){colMoved=false;return}const k=e.target.closest('button')?.dataset.k;if(!k)return;dir=k==sort?-dir:1;sort=k;head();list()};
-$('side').onclick=e=>{const f=e.target.closest('[data-fold]'),s=e.target.closest('[data-src]');if(f){const g=SIDE[f.dataset.fold];g.open=!g.open;side()}else if(s){src=s.dataset.src;$('body').scrollTop=0;document.body.classList.remove('lib');all()}};
+$('side').onclick=e=>{const f=e.target.closest('[data-fold]'),s=e.target.closest('[data-src]');if(f){const g=SIDE[f.dataset.fold];g.open=!g.open;keepShut();side()}else if(s){src=s.dataset.src;$('body').scrollTop=0;document.body.classList.remove('lib');all();
+ if(mine()){if(e.detail==2)rename(src);else $('side').querySelector(`[data-src="${src}"]`).focus()}}};
+/* playlists: + makes one, double click renames, Delete removes the playlist or the selected song in it.
+   Emptying the name and pressing Enter removes the playlist too. Never a dialog (VO) */
+const drop=l=>{lists=lists.filter(x=>x!=l);keep();src='music';all()};
+function rename(id){edit=id;side();const i=$('ren');i.focus();i.select();
+ const done=(save,enter)=>{if(edit==null)return;edit=null;const l=lists.find(l=>l.id==id),n=i.value.trim();if(enter&&!n)return drop(l);if(save&&n){l.name=n;keep()}
+  if(i.isConnected)i.parentNode.outerHTML=item([l.id,l.name,'plist'])};
+ i.onblur=()=>done(true);i.onkeydown=e=>{if(e.key=='Enter'||e.key=='Escape'){e.stopPropagation();e.preventDefault();done(e.key=='Enter',e.key=='Enter');$('side').querySelector(`[data-src="${id}"]`)?.focus()}}}
+$('add').onclick=()=>{const id='pl'+Date.now();lists.push({id,name:'Neue Wiedergabeliste',t:[]});keep();SIDE.find(g=>g.own).open=1;keepShut();src=id;sel=null;$('q').value='';all();rename(id)};
+/* only Delete here, not Backspace (VO) */
+$('side').onkeydown=e=>{const l=mine();if(l&&e.key=='Delete'&&e.target.dataset.src==src){e.preventDefault();drop(l)}};
+const DEL=e=>e.key=='Delete'||e.key=='Backspace';
+/* drag a song from the list onto a playlist. Mouse only, touch has to scroll */
+let dragged=false;
+$('body').onpointerdown=e=>{dragged=false;const t=rowOf(e),b=$('body');if(!t||e.button||e.pointerType!='mouse'||e.target.closest('[data-ck]'))return;
+ let to=null;
+ const end=()=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;to?.classList.remove('drop')};
+ b.onpointermove=m=>{if(!dragged){if(Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<5)return;dragged=true;b.setPointerCapture(e.pointerId)}
+  const o=document.elementFromPoint(m.clientX,m.clientY)?.closest('[data-src]'),n=o&&lists.some(l=>l.id==o.dataset.src)?o:null;
+  if(n!=to){to?.classList.remove('drop');n?.classList.add('drop');to=n}};
+ b.onpointerup=()=>{const l=to&&lists.find(l=>l.id==to.dataset.src);end();if(l&&!l.t.includes(key(t))){l.t.push(key(t));keep();if(l==mine())list()}};
+ b.onpointercancel=end};
 const rowOf=e=>tracks[e.target.closest('[data-n]')?.dataset.n-1];
-$('body').onclick=e=>{if(document.body.classList.contains('lib'))return document.body.classList.remove('lib');
- const t=rowOf(e);if(!t)return;if(isNar())return start(t);if(e.target.closest('[data-ck]')){t.on=!t.on;return list()}
+$('body').onclick=e=>{if(dragged){dragged=false;return}if(document.body.classList.contains('lib'))return document.body.classList.remove('lib');
+ const t=rowOf(e);if(!t)return;if(isNar())return start(t);if(e.target.closest('[data-ck]')){t.on=!t.on;keepOff();return list()}
  if(e.detail==2)return start(t);
  sel=t;pane&&side();pick();if(flow)flowBuild(view())};
-$('body').onkeydown=e=>{const V=view(),i=V.indexOf(sel),d={ArrowDown:1,ArrowUp:-1}[e.key];
+$('body').onkeydown=e=>{const l=mine();if(l&&sel&&DEL(e)){e.preventDefault();const V=view(),i=V.indexOf(sel);if(i<0)return;l.t=l.t.filter(k=>k!=key(sel));keep();sel=V[i+1]||V[i-1]||null;return refresh()}
+ const V=view(),i=V.indexOf(sel),d={ArrowDown:1,ArrowUp:-1}[e.key];
  if(d){sel=V[Math.max(0,Math.min(V.length-1,i+d))]||null;refresh();sel&&see(sel)}
  else if(e.key=='Enter')start(sel);else if(e.key==' ')toggle();else return;e.preventDefault()};
 
 /* menus */
-const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);list()};
+const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);keepOff();list()};
 const MENU={Datei:[['Fenster schließen',null]],
  Bearbeiten:[['Alle Titel markieren',check(true)],['Alle Markierungen aufheben',check(false)],['Suchen',()=>$('q').focus()],['Link zum Titel kopieren',()=>navigator.clipboard?.writeText(location.origin+link(cur()))]],
  Steuerung:[['Wiedergabe / Pause',toggle],['Nächster Titel',()=>step(1)],['Vorheriger Titel',()=>step(-1)],['Zufällig',()=>$('shuf').click()],['Wiederholen',()=>$('rep').click()]],
  Darstellung:[['Als Liste',()=>setView(false)],['Als Alben',()=>setView(true)],['Als Cover Flow',()=>setView(false,true)],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]],
  Links:LINKS,
  Erweitert:[['Nach Erscheinung sortieren',()=>{sort='id';dir=1;head();list()}]],
- Hilfe:[['Doppelklick auf einen Titel spielt ihn ab',()=>{}]]};
+ Hilfe:[['Doppelklick auf einen Titel spielt ihn ab',()=>{}],['Info',()=>about(true)]]};
 $('menus').innerHTML=Object.keys(MENU).map(m=>`<button data-m="${m}" aria-haspopup="true" aria-expanded="false"><u>${m[0]}</u>${m.slice(1)}</button>`).join('');
 let pop=null;const shut=()=>{pop?.remove();pop=null;document.querySelectorAll('#menus>button').forEach(b=>b.setAttribute('aria-expanded',false))};
 const open=b=>{shut();pop=document.createElement('div');pop.id='pop';pop.style.left=b.offsetLeft+2+'px';pop.style.top='18px';MENU[b.dataset.m].forEach(([l,f])=>{const link=typeof f=='string',x=document.createElement(link?'a':'button');x.textContent=l;if(link){x.href=f;x.target='_blank';x.rel='noopener'}x.disabled=!f;x.onclick=()=>{setTimeout(shut);link||f()};pop.append(x)});$('win').append(pop);b.setAttribute('aria-expanded',true)};
 $('menus').onclick=e=>{const b=e.target.closest('button');if(b)b.ariaExpanded=='true'?shut():open(b)};
 $('menus').onmouseover=e=>{const b=e.target.closest('button');if(pop&&b&&b.ariaExpanded!='true')open(b)};
 addEventListener('pointerdown',e=>{if(pop&&!e.target.closest('#pop,#menus'))shut()});
-addEventListener('keydown',e=>{if(e.key=='Escape'){shut();document.body.classList.remove('lib')}});
+addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
+
+/* Hilfe > Info: bio and social media, which phones show in the sidebar instead */
+const about=on=>{const was=$('about');was?.remove();if(!on){if(was)$('body').focus({preventScroll:true});return}
+ const d=document.createElement('div');d.id='about';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Info"><header><b>Info</b><button aria-label="Schließen">${ic('cx')}</button></header><div>${LOGO}<p>${esc(BIO)}</p><nav aria-label="Social Media">${SOCIAL.map(([n,url,i])=>`<a class="it" href="${url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`).join('')}</nav></div></div>`;
+ d.onclick=e=>{if(e.target==d||e.target.closest('button'))about(false)};
+ /* Tab stays inside the pop-up */
+ d.onkeydown=e=>{if(e.key!='Tab')return;const f=[...d.querySelectorAll('button,a')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()};
+ $('win').append(d);d.querySelector('button').focus()};
 
 /* window: always the original 650 x 419 layout, scaled to the screen */
-const place=()=>$('win').style.translate=pos.map(v=>Math.round(v)+'px').join(' ');
 /* clientWidth, not innerWidth: on phones innerWidth grows with overflowing content */
 function fit(){const{clientWidth:W,clientHeight:H}=document.documentElement,nar=W<700||H<500&&matchMedia('(pointer:coarse)').matches,st=document.documentElement.style;
  document.body.classList.toggle('nar',nar);document.body.classList.toggle('max',big&&!nar);
  const s=nar?Math.min(1.5,W/240):Math.max(1,Math.min(1.75,Math.floor(Math.min(W*.82/650,H*.84/419)*20)/20));
  st.setProperty('--s',s);
  st.setProperty('--w',nar?W/s+'px':big?W/s+'px':'650px');st.setProperty('--h',nar?H/s+'px':big?H/s+'px':'419px');
- pos=[0,0];place();list()}
+ list()}
 /* minimize and close are there for the looks only (VO), just maximize works */
 $('wmax').onclick=()=>{big=!big;fit()};$('lib').onclick=()=>document.body.classList.toggle('lib');
-$('top').onpointerdown=e=>{if(big||document.body.classList.contains('nar')||e.target.closest('button,input,label,#lcd'))return;
- const o=[e.clientX-pos[0],e.clientY-pos[1]];$('top').setPointerCapture(e.pointerId);
- $('top').onpointermove=m=>{const lx=innerWidth*.6,ly=innerHeight*.45;pos=[Math.max(-lx,Math.min(lx,m.clientX-o[0])),Math.max(-ly,Math.min(ly,m.clientY-o[1]))];place()};
- $('top').onpointerup=$('top').onpointercancel=()=>$('top').onpointermove=null};
 addEventListener('resize',fit);
 /* fka.world/song/phone-off opens with that song ready; browsers only allow sound after a click */
 {const s=location.pathname.match(/^\/song\/([^/]+)/)?.[1],t=s&&tracks.find(t=>t.slug==s.toLowerCase());if(t)load(t);else if(s)load(null)}
-side();head();fit();lcd();if(sel)see(sel);
+/* what the browser remembers from the last visit; a song link wins over the last song */
+{const off=got('off'),shut=got('shut'),v=got('view'),last=got('last'),t=last&&tracks.find(t=>key(t)==last.k);
+ if(Array.isArray(off))tracks.forEach(t=>t.on=!off.includes(key(t)));
+ if(Array.isArray(shut))SIDE.forEach(g=>{if(g.fold)g.open=!shut.includes(g.h)});
+ side();head();fit();if(v=='list'||v=='flow')setView(false,v=='flow');
+ if(t?.file&&!play&&!isNar())load(t,true);
+ if(t&&play?.t==t&&last.p>0)au.addEventListener('loadedmetadata',()=>{if(play?.t==t&&au.currentTime<1)au.currentTime=last.p},{once:true})}
+lcd();if(sel)see(sel);
 
 /* keeps the LCD pixel grid aligned to real screen pixels */
 {const g=()=>{const d=devicePixelRatio||1;document.documentElement.style.setProperty('--g',Math.max(3,Math.round(3*d))/d+'px')};g();addEventListener('resize',g)}
