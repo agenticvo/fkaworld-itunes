@@ -26,18 +26,21 @@ A finished phone player layout is parked in `css/phone-player.css` (not loaded).
 - All views show the same columns in the same order (`ORDER`, `W` in `app.js`); the album view only leaves out Album. Its covers scroll away with their songs, they do not stick to the top (VO). Columns can be resized and moved, the sidebar can be resized (110 to 280 px); a reload resets both.
 - Own pixel cursors, a bit larger than normal: drawings in `icons.js` (`CURSORS`), size `CUR_PX` at the end of `app.js`.
 - Look: accurate to the original, glossy and smooth. A dithered 8-bit version was rejected.
+- Three views (`VIEWS` in `app.js`): list, albums, Cover Flow. A grid of covers was built and rejected (VO).
 - Preset playlists are hidden (`hide:1` in `SIDE`), not deleted. Visitors make their own with the + button: drag songs onto one, double click renames, Delete removes the selected song or playlist (playlists only with Delete, not Backspace). Emptying a playlist's name and pressing Enter also deletes it. Never a browser dialog (VO). Playlists always open in the list view; the view buttons change that only until the playlist is left (VO). No right-click menu yet (VO). Geräte (two iPods, one CD) are desktop only: selectable; "Donnie's iPod Touch" holds DONNIE DARKSOME (WAUD, ALEI), "iPod Classic (64GB)" holds AL¥X VANCE BITCH (CUMPILATION); both appear only there, not in Musik or its shuffle (`PODS` in `data.js`, VO); the CD is GLOUB NID AUS and plays. Empty pages stay completely blank.
 - The interface is in German, worded like the German iTunes of 2006 (Mediathek, Titel, Länge, Interpret), with ß.
 - Phones show the fka logo (one grey) on top of the sidebar. Instead of Mediathek they show Info (`BIO` in `data.js`) and Dokumente with "Mitarbeitendengespräch.docx", a joke link to VO's MAG form in `mag/` (copied from the repo `fkaworld-mag`; the old project `asapvo` still exists). Social media links: `SOCIAL` in `data.js`.
-- On desktop, bio and social media are not in the sidebar but in a pop-up: Hilfe > Info (`about` in `app.js`).
+- On desktop, bio and social media are not in the sidebar but in a pop-up: Hilfe > Info (`about` in `app.js`). The Instagram links are also in Erweitert > Social Media (submenu). Erweitert > Presse is grayed out until there is something to show (VO).
 - `google478da4299b1881ab.html` proves to Google that fka.world is VO's (Search Console). Keep it.
 - The LCD is never wider than 581 screen pixels, also when maximized on a wide screen; it stays centered, volume stays next to the play buttons and the view buttons next to the search (VO, `--lx` in `site.css`).
 - LCD lines that are too long scroll: 4 s at the start, slowly to the end, 4 s there, then again from the start (VO, `run` in `app.js`).
 - The window cannot be moved (VO): it is either small and centered or maximized.
 - Import CD and Eject buttons are removed, and so is the importing animation. The LCD starts with the fka logo (inline SVG in `index.html`, from VO's MAG form).
 - Stored in the visitor's browser (localStorage, MEMORY block in `app.js`): playlists, unticked songs, folded sections, view. Not stored (VO): last song, columns, sorting, last page; every visit and every reload starts at Musik with an empty LCD. Only a song link opens with its song.
+- Play after a pause always continues the paused song, never the selected one (VO). Only double click or Enter starts another song; with an empty LCD, play starts the selected one.
 - Shuffle covers all songs of the view, each once per round, also those without a file (VO); when the player moves on by itself it skips those. Repeat has three states: off, all, one.
 - Keys (VO, `KEYS` in `app.js`): space = play/pause, left/right = previous/next song, everywhere except while typing or in an open menu or pop-up. When Cover Flow has the focus, left/right browse the covers.
+- Tab does nothing on desktop, Enter and space never press buttons or links, and nothing gets a focus outline (VO). Enter still starts the selected song. Phones keep the browser's normal behavior.
 - Browser back/forward stay in the window (VO, `here`/`guard` in `app.js`), desktop only, never on phones. Works from the first click or key on; browsers do not allow it earlier. Always pass `history.state` on when changing the address.
 - No Bandcamp embed. We host our own MP3s.
 - Lyrics and titles in Bernese German are intentional. Never correct the spelling.
@@ -56,7 +59,7 @@ The address changes when a song starts, the tab title always stays `FKA.WORLD` (
 ## Next steps
 1. Song pages for phones: VO builds them separately, NOT in the retro design (a retro draft was rejected).
    Until then phones show only the sidebar, also for song links.
-2. (done) Cover Flow: third view button, `flow...` functions in `app.js`. Black stage on top, normal song list below; both stay in sync.
+2. (done) Cover Flow: third view button, `flow...` functions in `app.js`. Black stage on top, normal song list below; both stay in sync. Proportions measured from the original iTunes (cover = 70 % of the stage). Text right under the cover, small, no shadow (VO); instead the reflection behind it is darker.
 3. Desktop background behind the window (currently the flat color `--desk`)
 4. Smaller blocks for singles in the album view
 5. Decide: keep Podcasts?

@@ -64,7 +64,7 @@ function list(){const V=view(),b=$('body'),y=b.scrollTop,nar=isNar(),rh=nar?26:1
 /* a = first song of each album in view, p = position on screen, t = where it is heading, c = cover size */
 const cf={a:[],p:0,t:0,c:0,key:'',run:0,last:0},calm=matchMedia('(prefers-reduced-motion:reduce)');
 function flowBuild(V){const seen=new Set,h=$('flow').clientHeight;if(!h)return;
- cf.a=V.filter(t=>!seen.has(t.rel)&&seen.add(t.rel));cf.c=Math.round(h*.56);$('flow').style.setProperty('--c',cf.c+'px');
+ cf.a=V.filter(t=>!seen.has(t.rel)&&seen.add(t.rel));cf.c=Math.round(h*.7);$('flow').style.setProperty('--c',cf.c+'px');
  const key=cf.a.map(t=>t.rel).join(),fresh=key!=cf.key,n=cf.a.length-1;
  if(fresh){cf.key=key;$('covers').innerHTML=cf.a.map((t,i)=>`<div class="cw" data-c="${i}"><img src="${t.cover}" alt="${esc(t.album)}" draggable="false"><img src="${t.cover}" alt="" draggable="false"></div>`).join('')}
  const i=cf.a.findIndex(t=>t.rel==sel?.rel);cf.t=i>=0?i:fresh?0:Math.min(cf.t,Math.max(0,n));if(fresh)cf.p=cf.t;
@@ -73,7 +73,8 @@ function flowText(){const t=cf.a[cf.t];$('ft').firstChild.textContent=t?.album||
 function flowDraw(){const c=cf.c;[...$('covers').children].forEach((e,i)=>{const d=i-cf.p,m=Math.abs(d);
  if(m>9){e.style.display='none';return}
  const a=Math.max(-1,Math.min(1,d));e.style.display='';e.style.zIndex=100-Math.round(m*10);
- e.style.transform=`translate3d(${a*c*.82+(d-a)*c*.3}px,0,${-Math.abs(a)*c*.45}px) rotateY(${-a*66}deg)`})}
+ e.style.setProperty('--d',Math.max(0,1-m)); /* darker reflection behind the text */
+ e.style.transform=`translate3d(${a*c*.88+(d-a)*c*.33}px,0,${-Math.abs(a)*c*.72}px) rotateY(${-a*55}deg)`})}
 function flowRun(){if(cf.run)return;let was=performance.now();
  const step=now=>{cf.p+=(cf.t-cf.p)*(calm.matches?1:1-Math.exp(-(now-was)/110));was=now;if(Math.abs(cf.t-cf.p)<.002)cf.p=cf.t;
   flowDraw();cf.run=cf.p!=cf.t&&!cf.drag?requestAnimationFrame(step):0};
@@ -91,7 +92,7 @@ $('flow').addEventListener('wheel',e=>{e.preventDefault();if(e.timeStamp-wheelAt
  wheel+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?33:1);const n=Math.trunc(wheel/50);if(n){wheel-=n*50;flowGo(cf.t+Math.max(-3,Math.min(3,n)))}},{passive:false});
 /* drag to browse, click a cover to bring it forward, double-click to play */
 $('flow').onpointerdown=e=>{if(e.button||e.target==$('fbar')||!cf.a.length)return;
- const x=e.clientX,p=cf.p,hit=e.target.closest('.cw')?.dataset.c,unit=cf.c*.45*parseFloat(document.documentElement.style.getPropertyValue('--s'));let moved=false;
+ const x=e.clientX,p=cf.p,hit=e.target.closest('.cw')?.dataset.c,unit=cf.c*.4*parseFloat(document.documentElement.style.getPropertyValue('--s'));let moved=false;
  $('flow').setPointerCapture(e.pointerId);
  $('flow').onpointermove=m=>{const d=m.clientX-x;if(!moved&&Math.abs(d)<5)return;moved=cf.drag=true;cf.p=Math.max(-.4,Math.min(cf.a.length-.6,p-d/unit));flowDraw();flowGo(Math.round(cf.p))};
  const end=u=>{$('flow').onpointermove=$('flow').onpointerup=$('flow').onpointercancel=null;cf.drag=false;
@@ -135,7 +136,8 @@ const go2=()=>au.play().catch(()=>lcd());
 /* a song chosen by hand starts a new shuffle round */
 function start(t,inDeck){if(!t)return;if(!inDeck)deckKey='';load(t);if(t.file)go2();refresh();see(t)}
 function pause(){au.pause()}
-function toggle(){if(play&&!au.paused)return pause();if(play?.t.file&&(!sel||sel==play.t))return go2();if(shuf&&!sel&&!play)return void step(1,true);start(sel||view().find(t=>t.on&&t.file))}
+/* after a pause the same song goes on, even when another one is selected; a double click or Enter starts that one (VO) */
+function toggle(){if(play&&!au.paused)return pause();if(play?.t.file)return go2();if(shuf&&!sel&&!play)return void step(1,true);start(sel||view().find(t=>t.on&&t.file))}
 /* Shuffle: deck is the current view in random order, each song once. It covers all songs, also those without a file.
    auto = the player moves on by itself: it skips songs without a file, otherwise the music would stop there */
 let deck=[],deckKey='';
@@ -175,11 +177,13 @@ $('bar').onpointerup=$('bar').onpointercancel=()=>$('bar').onpointermove=null;
 for(const[id,f]of[['shuf',()=>{deckKey='';return shuf=!shuf}],['rep',()=>{rep=(rep+1)%3;$('rep').innerHTML=ic(rep==2?'rep1':'rep');$('rep').title=['Wiederholen: aus','Wiederholen: alle','Wiederholen: ein Titel'][rep];$('rep').setAttribute('aria-label',$('rep').title);return rep>0}],['art',()=>{pane=!pane;side();return pane}]])$(id).onclick=()=>$(id).setAttribute('aria-pressed',f());
 /* Playlists always open as a list (VO). The buttons change that only until the playlist is left; it is not stored.
    libView is the view of everything else, it comes back when the playlist is left */
-let libView=[albums,flow],viewSrc=src;
-const useView=(a,f)=>{albums=a;flow=f;$('vl').setAttribute('aria-pressed',!a&&!f);$('vf').setAttribute('aria-pressed',f);$('va').setAttribute('aria-pressed',a);if(!COLS().some(([k])=>k==sort)){sort='id';dir=1}};
-const srcView=()=>{if(src==viewSrc)return;viewSrc=src;useView(...mine()?[false,false]:libView)};
-const setView=(a,f=false)=>{useView(a,f);if(!mine()){libView=[a,f];put('view',f?'flow':a?'album':'list')}$('body').scrollTop=0;head();list();sel&&see(sel)};
-$('vl').onclick=()=>setView(false);$('va').onclick=()=>setView(true);$('vf').onclick=()=>setView(false,true);
+let libView='album',viewSrc=src;
+/* v: 'list', 'album' or 'flow' */
+const VIEWS={vl:'list',va:'album',vf:'flow'};
+const useView=v=>{albums=v=='album';flow=v=='flow';for(const b in VIEWS)$(b).setAttribute('aria-pressed',VIEWS[b]==v);if(!COLS().some(([k])=>k==sort)){sort='id';dir=1}};
+const srcView=()=>{if(src==viewSrc)return;viewSrc=src;useView(mine()?'list':libView)};
+const setView=v=>{useView(v);if(!mine()){libView=v;put('view',v)}$('body').scrollTop=0;head();list();sel&&see(sel)};
+for(const b in VIEWS)$(b).onclick=()=>setView(VIEWS[b]);
 const goCur=()=>{const t=play?.t;if(t){src=homeOf(t);sel=t;$('q').value='';all();see(t)}};
 $('body').onscroll=()=>$('head').scrollLeft=$('body').scrollLeft;
 /* drag a column edge to resize, drag a column title to move it */
@@ -210,7 +214,7 @@ const drop=l=>{lists=lists.filter(x=>x!=l);keep();src='music';all()};
 function rename(id){edit=id;side();const i=$('ren');i.focus();i.select();
  const done=(save,enter)=>{if(edit==null)return;edit=null;const l=lists.find(l=>l.id==id),n=i.value.trim();if(enter&&!n)return drop(l);if(save&&n){l.name=n;keep()}
   if(i.isConnected)i.parentNode.outerHTML=item([l.id,l.name,'plist'])};
- i.onblur=()=>done(true);i.onkeydown=e=>{if(e.key=='Enter'||e.key=='Escape'){e.stopPropagation();e.preventDefault();done(e.key=='Enter',e.key=='Enter');$('side').querySelector(`[data-src="${id}"]`)?.focus()}}}
+ i.onblur=()=>done(true);i.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();return done(true)}if(e.key=='Enter'||e.key=='Escape'){e.stopPropagation();e.preventDefault();done(e.key=='Enter',e.key=='Enter');$('side').querySelector(`[data-src="${id}"]`)?.focus()}}}
 $('add').onclick=()=>{const id='pl'+Date.now();lists.push({id,name:'Neue Wiedergabeliste',t:[]});keep();SIDE.find(g=>g.own).open=1;keepShut();src=id;sel=null;$('q').value='';all();rename(id)};
 /* only Delete here, not Backspace (VO) */
 $('side').onkeydown=e=>{const l=mine();if(l&&e.key=='Delete'&&e.target.dataset.src==src){e.preventDefault();drop(l)}};
@@ -237,16 +241,21 @@ $('body').onkeydown=e=>{const l=mine();if(l&&sel&&DEL(e)){e.preventDefault();con
 
 /* menus */
 const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);keepOff();list()};
+/* [label, what it does]: a function, an address, null = grayed out, or a list = submenu */
 const MENU={Datei:[['Fenster schließen',null]],
  Bearbeiten:[['Alle Titel markieren',check(true)],['Alle Markierungen aufheben',check(false)],['Suchen',()=>$('q').focus()],['Link zum Titel kopieren',()=>navigator.clipboard?.writeText(location.origin+link(cur()))]],
  Steuerung:[['Wiedergabe / Pause',toggle],['Nächster Titel',()=>step(1)],['Vorheriger Titel',()=>step(-1)],['Zufällig',()=>$('shuf').click()],['Wiederholen',()=>$('rep').click()]],
- Darstellung:[['Als Liste',()=>setView(false)],['Als Alben',()=>setView(true)],['Als Cover Flow',()=>setView(false,true)],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]],
+ Darstellung:[['Als Liste',()=>setView('list')],['Als Alben',()=>setView('album')],['Als Cover Flow',()=>setView('flow')],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]],
  Links:LINKS,
- Erweitert:[['Nach Erscheinung sortieren',()=>{sort='id';dir=1;head();list()}]],
+ Erweitert:[['Nach Erscheinung sortieren',()=>{sort='id';dir=1;head();list()}],['Presse',null],['Social Media',SOCIAL.map(([n,url])=>['Instagram: '+n,url])]],
  Hilfe:[...['Doppelklick auf einen Titel: abspielen','Leertaste: Wiedergabe / Pause','Pfeil links / rechts: vorheriger / nächster Titel','Pfeil links / rechts in Cover Flow: Alben durchblättern','Titel auf eine Wiedergabeliste ziehen: hinzufügen','Doppelklick auf eine Wiedergabeliste: umbenennen'].map(l=>[l,()=>{}]),['Info',()=>about(true)]]};
 $('menus').innerHTML=Object.keys(MENU).map(m=>`<button data-m="${m}" aria-haspopup="true" aria-expanded="false"><u>${m[0]}</u>${m.slice(1)}</button>`).join('');
 let pop=null;const shut=()=>{pop?.remove();pop=null;document.querySelectorAll('#menus>button').forEach(b=>b.setAttribute('aria-expanded',false))};
-const open=b=>{shut();pop=document.createElement('div');pop.id='pop';pop.style.left=b.offsetLeft+2+'px';pop.style.top='18px';MENU[b.dataset.m].forEach(([l,f])=>{const link=typeof f=='string',x=document.createElement(link?'a':'button');x.textContent=l;if(link){x.href=f;x.target='_blank';x.rel='noopener'}x.disabled=!f;x.onclick=()=>{setTimeout(shut);link||f()};pop.append(x)});$('win').append(pop);b.setAttribute('aria-expanded',true)};
+const entry=([l,f])=>{const link=typeof f=='string',x=document.createElement(link?'a':'button');x.textContent=l;if(link){x.href=f;x.target='_blank';x.rel='noopener'}x.disabled=!f;
+ /* a submenu shows while the mouse or the focus is on it (site.css) */
+ if(Array.isArray(f)){const d=document.createElement('div'),s=document.createElement('div');d.className='sub';x.ariaHasPopup='true';x.innerHTML+=ic('trm');x.onclick=()=>x.focus();s.append(...f.map(entry));d.append(x,s);return d}
+ x.onclick=()=>{setTimeout(shut);link||f()};return x};
+const open=b=>{shut();pop=document.createElement('div');pop.id='pop';pop.style.left=b.offsetLeft+2+'px';pop.style.top='18px';pop.append(...MENU[b.dataset.m].map(entry));$('win').append(pop);b.setAttribute('aria-expanded',true)};
 $('menus').onclick=e=>{const b=e.target.closest('button');if(b)b.ariaExpanded=='true'?shut():open(b)};
 $('menus').onmouseover=e=>{const b=e.target.closest('button');if(pop&&b&&b.ariaExpanded!='true')open(b)};
 addEventListener('pointerdown',e=>{if(pop&&!e.target.closest('#pop,#menus'))shut()});
@@ -257,6 +266,10 @@ const forKeys=e=>KEYS[e.key]&&!e.defaultPrevented&&!e.ctrlKey&&!e.altKey&&!e.met
 addEventListener('keydown',e=>{if(!forKeys(e))return;e.preventDefault();if(!e.repeat)KEYS[e.key]()});
 /* a button that still has the focus must not be pressed by space as well */
 addEventListener('keyup',e=>{if(e.key==' '&&forKeys(e))e.preventDefault()});
+/* no moving through the page with Tab, and Enter or space never press a button or link (VO). Tab only ends typing. Not on phones */
+const press=e=>(e.key=='Enter'||e.key==' ')&&e.target.closest?.('button,a');
+addEventListener('keydown',e=>{if(isNar())return;if(e.key=='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(e.target.matches?.('input[type=text]'))e.target.blur()}else if(press(e))e.preventDefault()});
+addEventListener('keyup',e=>{if(!isNar()&&press(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
 
 /* Hilfe > Info: bio and social media, which phones show in the sidebar instead */
@@ -264,9 +277,7 @@ const about=on=>{const was=$('about');was?.remove();if(!on){if(was)$('body').foc
  const d=document.createElement('div');d.id='about';
  d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Info"><header><b>Info</b><button aria-label="Schließen">${ic('cx')}</button></header><div>${LOGO}<p>${esc(BIO)}</p><nav aria-label="Social Media">${SOCIAL.map(([n,url,i])=>`<a class="it" href="${url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`).join('')}</nav></div></div>`;
  d.onclick=e=>{if(e.target==d||e.target.closest('button'))about(false)};
- /* Tab stays inside the pop-up */
- d.onkeydown=e=>{if(e.key!='Tab')return;const f=[...d.querySelectorAll('button,a')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()};
- $('win').append(d);d.querySelector('button').focus()};
+ d.tabIndex=-1;$('win').append(d);d.focus()};
 
 /* window: always the original 650 x 419 layout, scaled to the screen */
 /* clientWidth, not innerWidth: on phones innerWidth grows with overflowing content */
@@ -299,7 +310,7 @@ addEventListener('hashchange',()=>{if(history.state!==here)return;const t=linked
 {const off=got('off'),shut=got('shut'),v=got('view');
  if(Array.isArray(off))tracks.forEach(t=>t.on=!off.includes(key(t)));
  if(Array.isArray(shut))SIDE.forEach(g=>{if(g.fold)g.open=!shut.includes(g.h)});
- side();head();fit();if(v=='list'||v=='flow')setView(false,v=='flow');}
+ side();head();fit();if(['list','flow'].includes(v))setView(v);}
 lcd();if(sel)see(sel);
 
 /* keeps the LCD pixel grid aligned to real screen pixels */
