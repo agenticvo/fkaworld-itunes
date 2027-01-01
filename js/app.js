@@ -428,11 +428,11 @@ lcd();if(sel)see(sel);
 addEventListener('contextmenu',e=>{if(!isNar())e.preventDefault()});
 
 /* ---------- DARK MODE OF THE LCD ---------- */
-/* The little play sign in the LCD (#lm) is a hidden switch (VO). By itself the LCD turns dark after 15 s in which nobody uses it, with or
+/* The double-D sign in the LCD (#dd) is a hidden switch (VO); the play sign on the left is always there for the balance, without a function. By itself the LCD turns dark after 15 s in which nobody uses it, with or
    without a song, and stays so; whoever used the switch, decides. The change itself is in site.css (--df) */
 {const L=$('lcd');let timer=0,hand=false;
  const arm=()=>{clearTimeout(timer);if(!hand)timer=setTimeout(()=>L.classList.add('dark'),15000)};
- $('lm').addEventListener('click',()=>{hand=true;clearTimeout(timer);L.classList.toggle('dark')});
+ $('dd').addEventListener('click',()=>{hand=true;clearTimeout(timer);L.classList.toggle('dark')});
  L.addEventListener('pointerdown',arm);for(const n of['play','pause','emptied'])au.addEventListener(n,arm);arm()}
 
 /* ---------- CURSOR ---------- */

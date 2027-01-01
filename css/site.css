@@ -38,22 +38,22 @@ img{display:block}
 #vol input::-moz-range-thumb{width:8px;height:8px;border-radius:50%;border:1px solid #666;background:radial-gradient(#444 0 1px,#0000 1.5px),linear-gradient(#fff,#cfcfcf)}
 #lcd{left:var(--lx);right:var(--lx);top:17px;height:39px;border-radius:5px;border:1px solid #8d8e84;border-color:#5b5d52 #a3a498 #c6c7bd;background:linear-gradient(#fefeea,#f7f9e3 38%,#e4e8ce 62%,#d5dab8);box-shadow:inset 0 1px 1px #0000001f,0 1px #ffffff59;text-align:center}
 #lcd>*{position:absolute}
-#l1{left:18px;right:18px;top:3px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#l1{left:22px;right:22px;top:3px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #l2{left:18px;right:16px;bottom:2px;display:flex;justify-content:space-between;font-size:9px;line-height:11px}
 /* times a bit smaller than the text (VO) */
 #l2 span{font-size:8px}
 #l2.nf{left:18px;right:18px;justify-content:center}
 #bar{left:43px;right:43px;bottom:3.7px;height:7px;border:1px solid #565945;background:linear-gradient(#c3caa8,#dce2c4)}
 #fill{height:100%;width:0;background:linear-gradient(#8b8f78,#55583f 55%,#6a6d56)}
-#lm{left:6px;top:14px}#lm:after{content:'';position:absolute;inset:-7px -5px -7px -6px}
+#lm{left:6px;top:14px}#dd{right:6px;top:14.95px}#dd:after{content:'';position:absolute;inset:-7px -6px -5px -5px}
 /* the logo shows while nothing plays */
 #logo{display:none;inset:0;margin:auto;height:22px;width:47px;color:#8c9966}.idle #logo{display:block}
 /* dark mode of the LCD. Gradients cannot fade, so dark layers come in on top of the light ones.
    --df: almost at once, but after a short wait like in Windows 7 (VO): length, steps, wait */
 #lcd{--df:.1s steps(3) .15s;transition:color var(--df)}#lcd:before,#bar:before,#fill:before{content:'';position:absolute;inset:0;opacity:0;transition:opacity var(--df)}
 #lcd:before{border-radius:4px;background:linear-gradient(#39412a,#262c1a)}#bar{transition:border-color var(--df)}#bar:before{background:linear-gradient(#1f2415,#2e3521)}
-#fill{position:relative}#fill:before{background:linear-gradient(#dfe7bb,#a9b584 55%,#bfca99)}#lm img{transition:filter var(--df)}#logo{transition:color var(--df)}
-#lcd.dark{color:#e3eac4}.dark:before,.dark :is(#bar,#fill):before{opacity:1!important}.dark #bar{border-color:#a9b287}.dark #lm img{filter:brightness(1.95)}.dark #bc{color:inherit}.dark #logo{color:#e3eac4}
+#fill{position:relative}#fill:before{background:linear-gradient(#dfe7bb,#a9b584 55%,#bfca99)}#lcd i img{transition:filter var(--df)}#logo{transition:color var(--df)}
+#lcd.dark{color:#e3eac4}.dark:before,.dark :is(#bar,#fill):before{opacity:1!important}.dark #bar{border-color:#a9b287}.dark i img{filter:brightness(1.95)}.dark #bc{color:inherit}.dark #logo{color:#e3eac4}
 #views{right:137px;top:28px;height:17px;display:flex;border:1px solid #5a5a5a;border-radius:3px;background:#5a5a5a;gap:1px;overflow:hidden;box-shadow:0 1px #ffffff80}
 #views button{width:20px;display:grid;place-items:center;background:linear-gradient(#fdfdfd,#e6e6e6 50%,#c2c2c2)}
 #views button:first-child{width:21px}
@@ -211,7 +211,7 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 .max{background:#a9a9ad}.max #win{border:0;border-radius:0;box-shadow:none;place-self:start}
 
 /* only used by the parked phone player, see phone-player.css */
-#l3{left:18px;right:18px;top:13.5px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#l3{left:22px;right:22px;top:13.5px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* .run: text too long, scrolls (run() in app.js) */
 :is(#l1,#l3)>span{display:inline-block;vertical-align:top}:is(#l1,#l3).run{text-overflow:clip}
 /* phone: for now just the sidebar, full screen */
