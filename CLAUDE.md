@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step. Keep it that way un
 - `favicon.svg`: the glossy blue iTunes note without the CD (VO), our own drawing. The same drawing is the Musik icon (`note` in `icons.js`); `favicon.ico` and `apple-touch-icon.png` are made from it. Keep them in step
 - `js/app.js`: views, sorting, search, player display, menus, window
 - `covers/`: 480 px JPGs, named by the cover slug in `data.js`
+- `og.jpg`: preview picture for WhatsApp and others (VO): the window in Cover Flow, 1200 x 630, taken without the LCD effect (`--lcd:0`, it would flicker when scaled down). `/mag` keeps its own `mag/og.png`. If it changes, give it a new file name, because the apps keep the old one for a long time
 - `404.html`: no error page (VO), sends every wrong address to the start page. Vercel uses it by itself
 - `llms.txt`: short text about VO for AI assistants. SEO data (JSON-LD) is in the head of `index.html` and `mag/index.html`: keep the three in step
 - `serve.py`: local test server
