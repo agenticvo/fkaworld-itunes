@@ -113,8 +113,8 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 /* --gb = height of the guestbook, pulled by its title bar (#grz, VO). At least one entry and the radio button always stay visible;
    without enough room the logo slides out at the top */
 #radio{container-type:size;position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) clamp(66px,var(--gb,33.33%),calc(100% - 33px))}
-/* --u = 1 px in the window's normal size; logo, title, line and button grow with a larger window, the guestbook does not (VO) */
-#rtop{--u:clamp(1px,min(100cqw/489,100cqh/334),1.7px)}.nar #rtop{--u:1px}
+/* --u = 1 px in the window's normal size; logo, title, line and button grow with a larger window, but only half as much as it (VO), the guestbook does not */
+#rtop{--u:clamp(1px,.5px + min(100cqw/489,100cqh/334)/2,1.35px)}.nar #rtop{--u:1px}
 #rtop>*{flex:none}#rtop>:first-child{margin-top:auto}#rtop>:last-child{margin-bottom:auto}
 #rtop{padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fff 20%,#e6eaf3 75%,#d3d9e7)}
 #yb{width:calc(92*var(--u));height:calc(51*var(--u))}
