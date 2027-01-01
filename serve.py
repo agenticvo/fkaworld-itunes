@@ -29,7 +29,7 @@ class Handler(SimpleHTTPRequestHandler):
         b = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
         if self.path != '/api/guestbook':
             return self.send_error(404)
-        e = {'n': b['n'].strip()[:30] or 'Anonym', 't': b['t'].strip()[:200], 'd': int(time.time() * 1000)}
+        e = {'n': b['n'].strip()[:30] or 'Anonym', 't': re.sub(r'\s*\n\s*', '\n', b['t'].strip())[:200], 'd': int(time.time() * 1000)}
         old = guests()
         with open(GUESTS, 'w', encoding='utf8') as f:
             json.dump([e] + old, f, ensure_ascii=False)

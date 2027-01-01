@@ -7,7 +7,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--desk);overflow:hidden;color:var(--ink);font:10px/13px Tahoma,WTahoma,Geneva,sans-serif;letter-spacing:.1px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
-button,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
 button{cursor:default}
 img{display:block}
 :focus{outline:0}.nar :focus-visible{outline:1px solid #5b7fc0;outline-offset:1px}
@@ -93,7 +93,7 @@ img{display:block}
 #side h2 button{display:flex;align-items:center;gap:2px;font-weight:700}
 #side section{margin-bottom:6px}
 .it{display:flex;align-items:center;width:100%;height:16px;padding:0 4px 0 26px;gap:3px;text-align:left;position:relative}
-.it{color:inherit;text-decoration:none}a.it:hover span{text-decoration:underline}a.it>:last-child{opacity:.55}#side a.it span{flex:0 1 auto}
+.it{color:inherit;text-decoration:none}:is(a.it,.it[data-to]):hover span{text-decoration:underline}a.it>:last-child{opacity:.55}#side :is(a.it,.it[data-to]) span{flex:0 1 auto}
 .it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:16px}
 /* a bit more room before the eject button, so that "Donnie's iPod Touch" fits in bold */
 button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] span{letter-spacing:0}
@@ -116,6 +116,7 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 #rtop>*{flex:none}#rtop>:first-child{margin-top:auto}#rtop>:last-child{margin-bottom:auto}
 #rtop{padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fff 20%,#e6eaf3 75%,#d3d9e7)}
 #yb{width:92px;height:51px}
+#tape{display:none}
 #rtop b{margin-top:10px;font-size:14px;line-height:18px;font-weight:700;color:#4b5872}
 #radio p{margin:1px 0 14px;color:#6b7588}
 #radio button{height:21px;padding:0 16px 1px;border:1px solid #6d7178;border-radius:11px;color:#222;background:linear-gradient(#fdfdfd,#e9ebee 48%,#cfd3d9 52%,#e6e9ee);box-shadow:0 1px 1px #0003,inset 0 1px #fff}
@@ -128,13 +129,13 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 #grz::before{content:"";position:absolute;inset:-4px 0 0}
 #gsay{color:#a03030}
 #gform{display:flex;gap:5px;padding:5px 8px;background:#e6eaf3;border-bottom:1px solid #c6cad3}
-#gform input{height:17px;padding:0 5px 1px;border:1px solid #8b909a;border-radius:2px;background:#fff;box-shadow:inset 0 1px 1px #0002;user-select:text;-webkit-user-select:text;width:96px}
-#gform input+input{flex:1}
+#gform :is(input,textarea){height:17px;padding:0 5px 1px;border:1px solid #8b909a;border-radius:2px;background:#fff;box-shadow:inset 0 1px 1px #0002;user-select:text;-webkit-user-select:text;width:96px}
+#gform textarea{flex:1;min-width:0;padding-top:1px;line-height:14px;white-space:pre;overflow:hidden;resize:none}
 #gform ::placeholder{color:#8a909c;opacity:1}
-#radio #gform button{height:17px;padding:0 10px 1px}
+#radio #gform button{height:17px;padding:0 10px 1px}#gform [type=reset]{display:none}
 #gl{margin:0;padding:0;list-style:none;overflow:hidden auto;scrollbar-width:none}#gl::-webkit-scrollbar{display:none}
 #gl li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px;padding:1px 8px 2px;line-height:12px}#gl li:nth-child(odd){background:#eff4fa}
-#gl b{font-weight:400;color:#5b6a8a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#gl span{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#gl time{color:#8a909c}
+#gl b{font-weight:400;color:#5b6a8a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#gl span{white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#gl time{color:#8a909c}
 #body::-webkit-scrollbar{width:14px;height:14px}
 #body::-webkit-scrollbar-track{border-left:1px solid #bebfc1;background:linear-gradient(90deg,#d6d6d5,#ededed 30%,#f5f5f5 75%,#dcdcdc)}
 #body::-webkit-scrollbar-thumb{min-width:20px;min-height:20px;border:1px solid #5d7199;border-left-width:2px;border-radius:7px;background:linear-gradient(90deg,#8ba0cb,#d3ddf1 35%,#a3b5da 55%,#7d93c0)}
@@ -241,15 +242,40 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 #l3{left:22px;right:22px;top:13.5px;font-size:9px;line-height:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* .run: text too long, scrolls (run() in app.js) */
 :is(#l1,#l3)>span{display:inline-block;vertical-align:top}:is(#l1,#l3).run{text-overflow:clip}
-/* phone: for now just the sidebar, full screen */
-.nar #win{display:block;border:0;border-radius:0;box-shadow:none}
-.nar :is(#top,#list,#foot,#pane,#srz,#about){display:none}
-.nar #side{height:100%;border:0;padding-top:6px}
+/* phone: the radio on top, then the sidebar, the guestbook and Bunkosoft at the very bottom, all on the same gray (VO). Everything scrolls together.
+   contents = the boxes around radio and guestbook do not count, so that the sidebar can stand between the two */
+.nar #win{background:#d2d6e1;display:flex;flex-direction:column;overflow:hidden auto;border:0;border-radius:0;box-shadow:none}
+.nar :is(#top,#foot,#pane,#srz,#about),.nar #list>:not(#radio){display:none}
+.nar #side{flex:none;border:0;padding:0 0 10px;overflow:visible}
+.nar #nav{overflow:visible}
+.nar #list{display:contents}
+.nar #radio{display:contents}
+.nar #rtop{order:-1;flex:none;padding:64px 6px 34px;background:none}
+/* fka and Yangboy$ turn into each other here, PIXEL LOGO in app.js */
+.nar #yb{width:128px;height:70px}
+.nar #rtop p{max-width:100%;margin:3px 0 17px;font-size:11.5px;line-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nar #radio #air{height:31px;padding:0 25px 1px;border-radius:16px;font-size:12px}
+/* while the radio is on: back, pause, next, stop instead of the button, together about as wide as it (VO). The row keeps its height */
+.nar #airs{height:33px;display:grid;place-items:center}
+.nar #tape:not([hidden]){display:flex;gap:4px}.nar #tape:not([hidden])+#air{display:none}
+.nar #radio #tape button{display:grid;place-items:center;width:33px;height:33px;padding:0;border-radius:50%}.nar #tape img{width:15px;height:15px}.nar :is(#rprev,#rnext) img{width:21px;height:10.5px}.nar #rstop img{width:14px;height:14px}
+.nar #guest{display:block;order:1;flex:1 0 auto;background:none}
+.nar #grz{height:20px;line-height:19px;padding:0 12px;cursor:default;touch-action:auto}
+/* 12 px are 16 on the screen: below that iPhones zoom into the field */
+.nar #gform{flex-wrap:wrap;gap:7px;padding:10px 12px 12px}
+.nar #gform :is(input,textarea){flex:none;width:100%;height:26px;font-size:12px}
+.nar #gform textarea{height:72px;padding:5px;line-height:15px;white-space:pre-wrap;overflow-y:auto}
+.nar #radio #gform button{order:2;margin-top:2px;height:26px;padding:0 22px 1px;border-radius:13px;font-size:11px}
+/* empties the form, for trust (VO) */
+.nar #radio #gform [type=reset]{display:block;order:1;color:#b3221c;border-color:#c2453f}
+.nar #gl{background:#fff;max-height:190px;overscroll-behavior:auto}
+.nar #gl li{grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;padding:5px 12px 6px;font-size:11px;line-height:14px}
+.nar #gl span{grid-area:2/1/3/3}
+.nar #pow{padding:44px 0 64px;gap:8px;border:0;border-top:1px solid #a5a7ab;background:none;font-size:10px;line-height:12px}.nar #pow img{width:120px}.nar #pow::after{display:none}
 /* folded sections; phones have no arrows and always show everything */
 body:not(.nar) #side .shut .it{display:none}
 .nar #side h2 button{pointer-events:none}.nar #side h2 img{display:none}
 .slogo{display:none}.phone,.nar .desk{display:none}.nar .phone{display:block}
-.nar .slogo{display:block;height:44px;margin:46px auto 30px;color:#8f97a8}
 .nar #side h2{height:22px;line-height:22px;font-size:10px;padding-left:12px}
 .nar #side section{margin-bottom:18px}
 .nar #side p{padding:3px 16px 0 12px;font-size:11px;line-height:16px;color:#2b3340;user-select:text;-webkit-user-select:text}

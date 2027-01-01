@@ -1,6 +1,7 @@
 /* ---------- STATE ---------- */
 let src='music',albums=true,flow=false,pane=false,sel=null,sort='id',dir=1,play=null,big=false,shuf=false,rep=0;
 const au=new Audio,dur=()=>isFinite(au.duration)?au.duration:play.t.sec;
+const SLOGAN=$('rsub').textContent;
 const isNar=()=>document.body.classList.contains('nar');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -53,9 +54,9 @@ const cur=()=>play?.t||sel||tracks[0];
 
 /* the logo from the LCD again, on top of the sidebar; only phones show it */
 const LOGO=$('logo').outerHTML.replace('id="logo"','class="slogo"');
-const item=([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:id==edit?`<div class="it" aria-current="true">${ic(i)}<input id="ren" type="text" value="${esc(n)}" maxlength="60" aria-label="Name der Wiedergabeliste" autocomplete="off" spellcheck="false"></div>`:`<button class="it" data-src="${id}" aria-current="${id==src}" title="${esc(n)}">${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs',.8):''}</button>`;
+const item=([id,n,i,o={}])=>o.url?`<a class="it" href="${o.url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`:o.to?`<button class="it" data-to="${o.to}">${ic(i)}<span>${esc(n)}</span></button>`:id==edit?`<div class="it" aria-current="true">${ic(i)}<input id="ren" type="text" value="${esc(n)}" maxlength="60" aria-label="Name der Wiedergabeliste" autocomplete="off" spellcheck="false"></div>`:`<button class="it" data-src="${id}" aria-current="${id==src}" title="${esc(n)}">${ic(i)}<span>${esc(n)}</span>${o.ej?ic(id==src?'ejw':'ejs',.8):''}</button>`;
 const own=()=>lists.map(l=>[l.id,l.name,'plist']);
-function side(){$('side').innerHTML='<div id="nav">'+LOGO+SIDE.map((g,gi)=>g.hide||g.own&&!lists.length?'':`<section class="${g.only||''}${g.fold&&!g.open?' shut':''}"><h2>${g.fold?`<button data-fold="${gi}" aria-expanded="${!!g.open}">${ic(g.open?'td':'tr')}${g.h}</button>`:g.h}</h2>${g.text?`<p>${esc(g.text)}</p>`:(g.own?own():g.items).map(item).join('')}</section>`).join('')+'</div>'+(pane?`<div id="pane"><b>${play?'Aktueller Titel':'Ausgewählter Titel'}</b><img src="${cur().cover}" alt="Cover: ${esc(cur().album)}" draggable="false"></div>`:'')}
+function side(){$('side').innerHTML='<div id="nav">'+SIDE.map((g,gi)=>g.hide||g.own&&!lists.length?'':`<section class="${g.only||''}${g.fold&&!g.open?' shut':''}"><h2>${g.fold?`<button data-fold="${gi}" aria-expanded="${!!g.open}">${ic(g.open?'td':'tr')}${g.h}</button>`:g.h}</h2>${g.text?`<p>${esc(g.text)}</p>`:(g.own?own():g.items).map(item).join('')}</section>`).join('')+'</div>'+(pane?`<div id="pane"><b>${play?'Aktueller Titel':'Ausgewählter Titel'}</b><img src="${cur().cover}" alt="Cover: ${esc(cur().album)}" draggable="false"></div>`:'')}
 let colDrag=null;
 function head(){$('list').classList.toggle('av',albums);$('list').classList.toggle('cf',flow);$('flow').hidden=!flow;setCols();$('head').innerHTML=COLS().map(([k,l])=>`<button data-k="${k}" aria-label="Sortieren nach ${l||'Nummer'}"${k==sort?' data-on':''}${k==colDrag?' class="mv"':''}>${k==sort?ic(dir>0?'up':'down',1,'ar'):''}${l}<i class="rz"></i></button>`).join('')+'<span></span>';$('head').scrollLeft=$('body').scrollLeft}
 const text=k=>t=>`<span title="${esc(t[k])}">${esc(t[k])}</span>`;
@@ -67,7 +68,8 @@ let rowsUsed=0;
 const rest=()=>{const n=Math.ceil($('body').clientHeight/(isNar()?26:14))-rowsUsed;return n<1?'':albums&&rowsUsed?`<div class="g" data-rest><div class="cv"></div><div>${blank(n)}</div></div>`:blank(n,' data-rest')};
 /* the height changed: only the empty rows and Cover Flow follow, so that the covers do not load again and flicker */
 function tall(){if(!rowsUsed)return list();const b=$('body');b.querySelectorAll('[data-rest]').forEach(r=>r.remove());b.insertAdjacentHTML('beforeend',rest());if(flow)flowBuild(view())}
-function list(){const R=src=='radio';if($('radio').hidden==R){$('radio').hidden=!R;if(R){pixels();guests()}}$('list').classList.toggle('ra',R);$('air').textContent='Radio '+(onAir?'stoppen':'starten');
+/* phones always show the radio page on top; they have no LCD, so the song stands there instead of the line under the title */
+function list(){const R=src=='radio'||isNar();$('rsub').textContent=isNar()&&onAir&&play?play.t.name+(play.t.artist?' – '+play.t.artist:''):SLOGAN;if($('radio').hidden==R){$('radio').hidden=!R;/* later: on phones the first call comes before the two exist */if(R)setTimeout(()=>{pixels();guests()})}$('list').classList.toggle('ra',R);$('air').textContent='Radio '+(onAir?'stoppen':'starten');$('tape').hidden=!onAir;
  const V=view(),b=$('body'),y=b.scrollTop,nar=isNar();
  let h='',used=0;
  if(albums&&V.length){for(let i=0;i<V.length;){let j=i;while(V[j]?.rel==V[i].rel)j++;const g=V.slice(i,j),t=g[0],n=Math.max(g.length,Math.ceil((W.cover+11)/14));used+=n;
@@ -148,7 +150,7 @@ function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
  $('bar').hidden=!F;
  /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
- const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;const k=halt?'stop':on?'pause':'play';if($('play').dataset.k!=k){$('play').dataset.k=k;$('play').innerHTML=ic(k);$('play').setAttribute('aria-label',{stop:'Stopp',pause:'Pause',play:'Wiedergabe'}[k]);document.querySelectorAll('#body .c1 i:not(:empty)').forEach(i=>i.innerHTML=ic(on?'sp':'sp0'))}}
+ const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;const k=halt?'stop':on?'pause':'play';if($('play').dataset.k!=k){$('play').dataset.k=k;$('play').innerHTML=$('hold').innerHTML=ic(k);$('hold').setAttribute('aria-label',on?'Pause':'Weiter');$('play').setAttribute('aria-label',{stop:'Stopp',pause:'Pause',play:'Wiedergabe'}[k]);document.querySelectorAll('#body .c1 i:not(:empty)').forEach(i=>i.innerHTML=ic(on?'sp':'sp0'))}}
 const all=()=>{srcView();side();head();list();lcd()};
 const refresh=()=>{pane&&side();list();lcd()};
 
@@ -174,7 +176,8 @@ let deck=[],deckKey='';
    It ends with stop or as soon as a song is chosen by hand. Its page (#radio) has no list, only the button */
 let onAir=false;
 function radio(){if(onAir)return stop();onAir=true;deckKey='';air=[];airAt=-1;const t=stepAir(1);if(t)start(t,true);else onAir=false}
-$('air').onclick=radio;
+$('air').onclick=radio;/* phones: these four instead of the button while the radio is on (VO) */
+$('hold').onclick=()=>toggle();$('rprev').onclick=()=>step(-1);$('rnext').onclick=()=>step(1);$('rstop').onclick=()=>stop();
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 /* order of the radio: air = everything played and planned, airAt = the current place in it. One round has every song once and the jingles
    more often (times() in data.js). It is made of SPLIT parts, and a song is at most once in each, so that the jingles are spread evenly.
@@ -265,7 +268,8 @@ $('srz').onpointerdown=e=>{if(e.button)return;const h=$('srz'),s=parseFloat(docu
  h.onpointermove=m=>$('win').style.setProperty('--side',Math.round(Math.max(110,Math.min(280,w+(m.clientX-x)/s)))+'px');
  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;list()}};
 $('head').onclick=e=>{if(colMoved){colMoved=false;return}const k=e.target.closest('button')?.dataset.k;if(!k)return;dir=k==sort?-dir:1;sort=k;head();list()};
-$('side').onclick=e=>{const f=e.target.closest('[data-fold]'),s=e.target.closest('[data-src]');if(f){const g=SIDE[f.dataset.fold];g.open=!g.open;keepShut();side()}else if(s){src=s.dataset.src;$('body').scrollTop=0;document.body.classList.remove('lib');all();
+/* data-to: scrolls to a part of the page (guestbook on phones), or as far down as it goes */
+$('side').onclick=e=>{const to=e.target.closest('[data-to]');if(to)return $(to.dataset.to).scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});const f=e.target.closest('[data-fold]'),s=e.target.closest('[data-src]');if(f){const g=SIDE[f.dataset.fold];g.open=!g.open;keepShut();side()}else if(s){src=s.dataset.src;$('body').scrollTop=0;document.body.classList.remove('lib');all();
  if(mine()){if(e.detail==2)rename(src);else $('side').querySelector(`[data-src="${src}"]`).focus()}}};
 /* playlists: + makes one, double click renames, Delete removes the playlist or the selected song in it.
    Emptying the name and pressing Enter removes the playlist too. Never a dialog (VO) */
@@ -341,13 +345,13 @@ addEventListener('pointerdown',e=>{if(pop&&!e.target.closest('#pop,#menus'))shut
 /* everywhere (VO): space = play/pause, left/right = previous/next song. Not while typing, in an open menu or pop-up.
    In Cover Flow left/right browse the covers instead (its own handler comes first) */
 const KEYS={' ':toggle,ArrowLeft:()=>step(-1),ArrowRight:()=>step(1)};
-const forKeys=e=>KEYS[e.key]&&!e.defaultPrevented&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!pop&&!$('about')&&!isNar()&&!e.target.closest?.('input[type=text]');
+const forKeys=e=>KEYS[e.key]&&!e.defaultPrevented&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!pop&&!$('about')&&!isNar()&&!e.target.closest?.('input[type=text],textarea');
 addEventListener('keydown',e=>{if(!forKeys(e))return;e.preventDefault();if(!e.repeat)KEYS[e.key]()});
 /* a button that still has the focus must not be pressed by space as well */
 addEventListener('keyup',e=>{if(e.key==' '&&forKeys(e))e.preventDefault()});
 /* no moving through the page with Tab, and Enter or space never press a button or link (VO). Tab only ends typing. Not on phones */
 const press=e=>(e.key=='Enter'||e.key==' ')&&e.target.closest?.('button,a');
-addEventListener('keydown',e=>{if(isNar())return;if(e.key=='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(e.target.matches?.('input[type=text]'))e.target.blur()}else if(press(e))e.preventDefault()});
+addEventListener('keydown',e=>{if(isNar())return;if(e.key=='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(e.target.matches?.('input[type=text],textarea'))e.target.blur()}else if(press(e))e.preventDefault()});
 addEventListener('keyup',e=>{if(!isNar()&&press(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
 
@@ -409,7 +413,7 @@ const guard=()=>{if(here||isNar()||navigator.userActivation?.hasBeenActive===fal
 for(const n of['pointerup','click','keydown'])addEventListener(n,guard,true);
 addEventListener('popstate',e=>{if(typeof e.state!='number')history.replaceState(++here,'');else if(e.state!=here)history.go(here-e.state)});
 for(const n of['mousedown','mouseup','auxclick'])addEventListener(n,e=>{if((e.button==3||e.button==4)&&!isNar())e.preventDefault()},true);
-addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key=='ArrowLeft'||e.key=='ArrowRight')&&!isNar()&&!e.target.closest?.('input[type=text]'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key=='ArrowLeft'||e.key=='ArrowRight')&&!isNar()&&!e.target.closest?.('input[type=text],textarea'))e.preventDefault()});
 /* a link pasted into the open page only changes the part after #, the browser does not reload */
 addEventListener('hashchange',()=>{if(history.state!==here)return;const t=linked();if(!t)return address(play?.t);if(t==base(play?.t))return;onAir=false;load(t);src=homeOf(t);$('q').value='';all();see(t)});
 /* what the browser remembers from the last visit */
@@ -460,48 +464,58 @@ $('dd').addEventListener('click',()=>$('lcd').classList.toggle('dark'));
 /* the Yangboy$ logo on the radio page in 8-bit pixels (VO). It stands still; while the radio plays, drops run down through its columns:
    they take the pixels away and new ones fall into place. When the radio stops, the last drops finish.
    It starts with single drops and then gets stronger and weaker, like a simple visualizer (VO). It does not listen to the music: level() makes it up.
+   On phones it never stops, also without the radio, and the logo is two in one (VO): every TURN ms the rain turns fka into Yangboy$ or back,
+   within SWEEP ms. Each column has both logos (dots[0] = fka, dots[1] = Yangboy$) and shows face; goal is where all columns are heading.
+   Now and then the glitch lets the other logo flash up. Elsewhere there is only Yangboy$.
    On top of it a glitch (VO): now and then two thin horizontal strips slip sideways for a moment and flash, glitch() below.
    DOT = size of a pixel, THIN = how little of the logo (0 to 255) is enough for a pixel: low, so that the fine ends stay (VO).
    In ms: RISE = until full strength, DOWN = a drop from top to bottom, GONE = how long a pixel is missing at most, FALL = it falls */
-const pixels=(()=>{const DOT=.7,THIN=36,RISE=12000,DOWN=1500,GONE=340,FALL=260,c=$('yb'),x=c.getContext('2d'),g=document.createElement('canvas'),gx=g.getContext('2d',{willReadFrequently:true}),logo=new Image;
- let run=0,last=0,from=0,size='',cols=[],p=1;logo.src='yangboys.png';
+const pixels=(()=>{const DOT=.7,THIN=36,RISE=12000,DOWN=1500,GONE=340,FALL=260,TURN=8500,SWEEP=1900,c=$('yb'),x=c.getContext('2d'),g=document.createElement('canvas'),gx=g.getContext('2d',{willReadFrequently:true}),logo=new Image,fka=new Image;
+ let both=false,goal=1,turn=0,flash=false,seen=true,run=0,last=0,from=0,size='',cols=[],p=1;logo.src='yangboys.png';
+ {const s=$('logo').cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width',940);s.setAttribute('height',440);fka.src='data:image/svg+xml,'+encodeURIComponent(s.outerHTML)}
  const wait=now=>now+300+Math.random()*1100;
  /* strength 0 to about .45 = chance of a column to get a drop at each try; three slow waves that never meet the same way */
  const level=ms=>{const s=ms/1000,up=Math.min(1,ms/RISE);return Math.max(.03,.19+.13*Math.sin(s/2.9)+.09*Math.sin(s/1.3+1)+.06*Math.sin(s/.7+2))*(.1+.9*up*up)};
  /* strips = [first row, height, sideways in pixels, strength of the colour]. A glitch lasts 200 to 450 ms and jumps every 70 ms; the next one comes after 2.5 to 7 s */
  let strips=[],next=0,end=0,jump=0;
- const glitch=(now,live)=>{if(!live){strips=[];next=0;return}next||=now+3000;
-  if(now>=next){end=now+200+Math.random()*250;next=end+2500+Math.random()*4500;jump=0;strips=[.1,.55].map(y=>[Math.floor((y+Math.random()*.3)*g.height),2+Math.floor(Math.random()*4),0,1])}
-  if(now>=end)strips=[];else if(now>=jump){jump=now+70;for(const s of strips){s[2]=Math.round((2+Math.random()*4)*(Math.random()<.5?-1:1));s[3]=Math.random()<.5?.45:1}}};
+ const glitch=(now,live)=>{flash=false;if(!live){strips=[];next=0;return}next||=now+3000;
+  if(now>=next){end=now+200+Math.random()*250;next=end+2500+Math.random()*4500;jump=0;strips=[.1,.55].map(y=>[Math.floor((y+Math.random()*.3)*g.height),2+Math.floor(Math.random()*4),0,1,both&&Math.random()<.5])}
+  if(now>=end)strips=[];else if(now>=jump){flash=both&&Math.random()<.25;jump=now+70;for(const s of strips){s[2]=Math.round((2+Math.random()*4)*(Math.random()<.5?-1:1));s[3]=Math.random()<.5?.45:1}}};
  /* pixels are whole screen pixels, so that all of them are equally large */
- const grid=()=>{const z=c.getBoundingClientRect().width/c.offsetWidth*(devicePixelRatio||1),w=Math.round(c.offsetWidth*z),h=Math.round(c.offsetHeight*z);if(size==w+'x'+h)return;size=w+'x'+h;
-  p=Math.max(1,Math.round(DOT*z));c.width=w;c.height=h;const n=g.width=Math.floor(w/p),m=g.height=Math.floor(h/p);gx.imageSmoothingQuality='high';gx.drawImage(logo,0,0,n,m);
-  const d=gx.getImageData(0,0,n,m).data,now=performance.now();
+ const grid=()=>{const z=c.getBoundingClientRect().width/c.offsetWidth*(devicePixelRatio||1),w=Math.round(c.offsetWidth*z),h=Math.round(c.offsetHeight*z);if(size==w+'x'+h+isNar())return;size=w+'x'+h+isNar();both=isNar();goal=both?0:1;turn=0;
+  p=Math.max(1,Math.round(DOT*z));c.width=w;c.height=h;const n=g.width=Math.floor(w/p),m=g.height=Math.floor(h/p);gx.imageSmoothingQuality='high';
+  const now=performance.now(),read=(im,y,h)=>{gx.clearRect(0,0,n,m);gx.drawImage(im,0,y,n,h);return gx.getImageData(0,0,n,m).data},fh=Math.round(n*440/940),data=[both?read(fka,Math.round((m-fh)/2),fh):null,read(logo,0,m)];
   /* t = when the next drop starts, dots = [row, when the drop gets there] */
-  cols=Array.from({length:n},(_,i)=>{const dots=[];for(let j=0;j<m;j++)if(d[(j*n+i)*4+3]>THIN)dots.push([j,j/m*DOWN+Math.random()*180]);return{dots,on:false,gone:0,t:wait(now)}})};
- const frame=now=>{run=0;if($('radio').hidden)return;const live=onAir&&!au.paused&&!calm.matches;let busy=live;if(!live)from=0;else from||=now;
-  if(now-last>=40||!live){last=now;const L=live?level(now-from):0;x.clearRect(0,0,c.width,c.height);x.fillStyle='#7c89a3';glitch(now,live);
+  cols=Array.from({length:n},(_,i)=>{const dots=data.map(d=>{const l=[];if(d)for(let j=0;j<m;j++)if(d[(j*n+i)*4+3]>THIN)l.push([j,j/m*DOWN+Math.random()*180]);return l});return{dots,face:goal,to:goal,on:false,gone:0,t:wait(now)}})};
+ const frame=now=>{run=0;if($('radio').hidden)return;if(both&&!seen)return;const air=onAir&&!au.paused&&!calm.matches,live=air||both&&!calm.matches;let busy=live;if(!air)from=0;else from||=now;
+  if(now-last>=40||!live){last=now;const L=air?Math.max(both?.08:0,level(now-from)):live?.08:0;x.clearRect(0,0,c.width,c.height);x.fillStyle='#7c89a3';glitch(now,live);
+   if(both&&live){turn||=now+TURN/2;if(now>=turn){turn=now+TURN;goal=1-goal;for(const k of cols)if(!k.on)k.t=now+Math.random()*SWEEP}}
    cols.forEach((k,i)=>{
-    if(k.on&&now-k.t>DOWN+180+k.gone+FALL){k.on=false;k.t=wait(now)}
+    if(k.on&&now-k.t>DOWN+180+k.gone+FALL){k.on=false;k.face=k.to;k.t=k.face==goal?wait(now):now+Math.random()*400}
     /* missed tries (other page, other tab) are left out, otherwise all columns would start at once */
-    if(!k.on&&now>=k.t){if(live&&now-k.t<300&&Math.random()<L){k.on=true;k.gone=GONE*(.3+Math.min(.7,L*2))}else k.t=wait(now)}
+    if(!k.on&&now>=k.t){if(live&&(k.face!=goal||now-k.t<300&&Math.random()<L)){k.on=true;k.to=goal;k.gone=GONE*(.3+Math.min(.7,L*2))}else k.t=wait(now)}
     busy||=k.on;
-    for(const[j,at]of k.dots){const e=k.on?now-k.t-at:-1;if(e>=0&&e<k.gone)continue;
-     const up=e>=k.gone&&e<k.gone+FALL?Math.ceil((1-(e-k.gone)/FALL)*7):0;let dx=0,a=up?.5:1;for(const s of strips)if(j>=s[0]&&j<s[0]+s[1]){dx=s[2];a*=s[3]}
+    const old=k.face,neu=k.on?k.to:old;
+    for(const f of both?[0,1]:[1])for(const[j,at]of k.dots[f]){const e=k.on?now-k.t-at:-1;let dx=0,a=1,up=0,swap=flash;for(const s of strips)if(j>=s[0]&&j<s[0]+s[1]){dx=s[2];a*=s[3];swap||=s[4]}
+     /* above the drop the new logo, below it still the old one */
+     if(swap){if(f==old)continue}else{if(e<0?f!=old:e<k.gone||f!=neu)continue;if(e>=0&&e<k.gone+FALL){up=Math.ceil((1-(e-k.gone)/FALL)*7);if(up)a*=.5}}
      x.globalAlpha=a;x.fillRect((i+dx)*p,(j-up)*p,p,p)}})}
   if(busy)run=requestAnimationFrame(frame)};
- const draw=async()=>{try{await logo.decode()}catch{return}if($('radio').hidden)return;grid();cancelAnimationFrame(run);last=0;frame(performance.now())};
- new ResizeObserver(draw).observe(c);addEventListener('resize',draw);au.addEventListener('play',draw);return draw})();
+ const draw=async()=>{try{await logo.decode();await fka.decode()}catch{return}if($('radio').hidden)return;grid();cancelAnimationFrame(run);last=0;frame(performance.now())};
+ new ResizeObserver(draw).observe(c);new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen&&both)draw()}).observe(c);addEventListener('resize',draw);au.addEventListener('play',draw);return draw})();
 
 /* ---------- GUESTBOOK ---------- */
 /* its title bar pulls it up or down (VO); a reload resets it */
-$('grz').onpointerdown=e=>{if(e.button||!e.isPrimary)return;const h=$('grz'),R=$('radio'),z=R.getBoundingClientRect().height/R.clientHeight,at=$('guest').offsetHeight+e.clientY/z;h.setPointerCapture(e.pointerId);
+$('grz').onpointerdown=e=>{if(e.button||!e.isPrimary||isNar())return;const h=$('grz'),R=$('radio'),z=R.getBoundingClientRect().height/R.clientHeight,at=$('guest').offsetHeight+e.clientY/z;h.setPointerCapture(e.pointerId);
  h.onpointermove=m=>{const H=R.clientHeight;R.style.setProperty('--gb',Math.max(66,Math.min(H-33,at-m.clientY/z))/H*100+'%')};
  h.onlostpointercapture=()=>h.onpointermove=h.onlostpointercapture=null};
 /* in the lower third of the radio page (VO). The entries are on the server: api/guestbook.mjs, locally serve.py. Newest first */
 const guests=(()=>{const f=$('gform'),URL_='/api/guestbook',day=d=>new Date(d).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'}),
   say=s=>$('gsay').textContent=s,row=e=>`<li><b title="${esc(e.n)}">${esc(e.n)}</b><span>${esc(e.t)}</span><time>${day(e.d)}</time></li>`;
  let busy=false;
+ /* the message is one line on desktop, where Enter sends it; on phones it has several lines (VO) and Enter starts a new one */
+ f.t.onkeydown=ev=>{if(ev.key=='Enter'&&!isNar()&&!ev.isComposing){ev.preventDefault();f.requestSubmit()}};
+ f.onreset=()=>say('');
  f.onsubmit=async ev=>{ev.preventDefault();const t=f.t.value.trim();if(busy||!t)return;busy=true;say('');
   try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:f.n.value,t})});
    if(r.status==429)say('Zu viele Einträge. Versuch es später nochmals.');else if(!r.ok)throw 0;
@@ -514,7 +528,7 @@ const guests=(()=>{const f=$('gform'),URL_='/api/guestbook',day=d=>new Date(d).t
 {const CUR_PX=1.5,c=$('cur');let kind='';
  const move=e=>{if(e.pointerType!='mouse'){c.hidden=true;document.documentElement.classList.remove('mc');return}
   const d=devicePixelRatio||1,px=Math.max(1,Math.round(CUR_PX*d))/d,t=e.target.closest?e.target:document.body,
-   k=t.closest('#grip')?'corner':t.closest('#frz,#grz')?'ver':t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href]')?'hand':t.matches('input[type=text]')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
+   k=t.closest('#grip')?'corner':t.closest('#frz,#grz')?'ver':t.matches('.rz,#srz')||$('head').classList.contains('rs')?'size':t.closest('a[href],[data-to]')?'hand':t.matches('input[type=text],textarea')?'text':'arrow',[x,y,w,h,img]=CURSORS[k];
   if(k!=kind){kind=k;c.style.backgroundImage=`url("${img}")`}
   c.style.width=w*px+'px';c.style.height=h*px+'px';
   c.style.transform=`translate(${Math.round((e.clientX-x*px)*d)/d}px,${Math.round((e.clientY-y*px)*d)/d}px)`;

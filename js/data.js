@@ -86,7 +86,7 @@ const BIO='VO & SEELE ist ein Schweizer Musikprojekt, bestehend aus dem Rapper V
 const SIDE=[
  {h:'MEDIATHEK',only:'desk',items:[['music','Musik','note'],['pod','Podcasts','pod'],['radio','Radio','radio']]},
  {h:'INFO',only:'phone',text:BIO,items:[]},
- {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}]]},
+ {h:'DOKUMENTE',only:'phone',items:[['','Mitarbeitendengespräch.docx','doc',{url:'/mag'}],['','Gästebuch','book',{to:'guest'}]]},
  {h:'GERÄTE',only:'desk',fold:1,open:1,items:[['touch',"Donnie's iPod Touch",'touch',{ej:1}],['classic','iPod Classic (64GB)','player',{ej:1}],['cd','GLOUB NID AUS','disc',{ej:1}]]},
  /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
  {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
@@ -98,7 +98,8 @@ const PODS={'DONNIE DARKSOME':'touch','AL¥X VANCE BITCH':'classic'};
 const homeOf=t=>PODS[t.artist]||'music';
 /* what each sidebar item shows; anything not listed is empty */
 /* FKA Radio: how many times a song plays per round (VO). The jingles and ads 3 times: everything from FKA Radio and the Yangboy$ features on FKA Radio 2.
-   Exceptions by title in TIMES, all other songs once */
+   Exceptions by title in TIMES, all other songs once. HITS = singles that play more often; the same song on the album comes on top (PHONE OFF: 2 + 1 = 3) */
 const TIMES={'Rich (Feat. Jonny Bunko)':1,'Mon Nom (Feat. Frère JJJ)':2,'2602':2};
-const times=t=>t.rel==relOf('FKA Radio')?TIMES[t.name]??3:t.rel==relOf('FKA Radio 2')&&t.name.includes('Yangboy$')?3:1;
+const HITS={'PHONE OFF':2};
+const times=t=>t.single&&HITS[t.name]||(t.rel==relOf('FKA Radio')?TIMES[t.name]??3:t.rel==relOf('FKA Radio 2')&&t.name.includes('Yangboy$')?3:1);
 const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

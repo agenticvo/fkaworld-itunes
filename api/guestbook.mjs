@@ -14,6 +14,8 @@ const redis = async (...cmds) => {
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 /* one line, without invisible control characters */
 const clean = (s, max) => [...(typeof s == 'string' ? s : '').replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]+/gu, ' ').replace(/ +/g, ' ').trim()].slice(0, max).join('');
+/* the message may have line breaks, but no empty lines */
+const lines = (s, max) => [...(typeof s == 'string' ? s : '').split(/[\r\n]+/).map(l => clean(l, max)).filter(Boolean).join('\n')].slice(0, max).join('').trim();
 const safe = f => async req => { try { return await f(req); } catch (e) { console.error(e); return reply({ error: 'server' }, 503); } };
 
 export const GET = safe(async () => {
@@ -26,7 +28,7 @@ export const POST = safe(async req => {
   let from = ''; try { from = new URL(req.headers.get('origin')).host; } catch {}
   if (from != req.headers.get('host')) return reply({ error: 'origin' }, 403);
   const raw = await req.text(); let b; try { b = raw.length < 4000 && JSON.parse(raw); } catch {}
-  const e = { n: clean(b?.n, NAME) || 'Anonym', t: clean(b?.t, TEXT), d: Date.now() };
+  const e = { n: clean(b?.n, NAME) || 'Anonym', t: lines(b?.t, TEXT), d: Date.now() };
   if (!e.t) return reply({ error: 'empty' }, 400);
   /* against spam: a few entries per hour and visitor. The address is stored only as a hash and forgotten after an hour */
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim(), who = KEY + ':' + createHash('sha256').update(TOKEN + ip).digest('hex').slice(0, 24);
