@@ -137,15 +137,17 @@ const line=(l,x)=>{const t=l.firstChild;if(t.textContent!=x){t.textContent=x;run
 /* browser tab while a song plays, like Spotify (VO): "Reder • VO, SEELE". Guests move from "(Feat. ...)" to the artists. Otherwise the page's own title */
 const TITLE=document.title,FEAT=/ \(Feat\. ([^)]+)\)/;
 const tab=t=>[t.name.replace(FEAT,''),[...t.artist.split(' & '),t.name.match(FEAT)?.[1]].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
+/* halt = the mouse is on the play button while Shift is held: it turns into a stop button */
+let halt=false;
 function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);
  line($('l1'),P?play.t.name:'');
  line($('l3'),P?[play.t.artist,play.t.album].filter(Boolean).join(' – '):'');
  $('t0').textContent=F?mm(au.currentTime):'';$('t1').textContent=F?'-'+mm(Math.max(0,dur()-au.currentTime)):'';
  $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url)$('bc').href=play.t.url;
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
- $('bar').hidden=$('lm').hidden=!F;
+ $('bar').hidden=!F;
  /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
- const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;if($('play').dataset.k!=String(on)){$('play').dataset.k=on;$('play').innerHTML=ic(on?'pause':'play');$('play').setAttribute('aria-label',on?'Pause':'Wiedergabe');document.querySelectorAll('#body .c1 i:not(:empty)').forEach(i=>i.innerHTML=ic(on?'sp':'sp0'))}}
+ const on=F&&!au.paused,name=on?tab(play.t):TITLE;if(document.title!=name)document.title=name;const k=halt?'stop':on?'pause':'play';if($('play').dataset.k!=k){$('play').dataset.k=k;$('play').innerHTML=ic(k);$('play').setAttribute('aria-label',{stop:'Stopp',pause:'Pause',play:'Wiedergabe'}[k]);document.querySelectorAll('#body .c1 i:not(:empty)').forEach(i=>i.innerHTML=ic(on?'sp':'sp0'))}}
 const all=()=>{srcView();side();head();list();lcd()};
 const refresh=()=>{pane&&side();list();lcd()};
 
@@ -194,7 +196,14 @@ const vol=()=>au.volume=($('volume').value/100)**2;$('volume').oninput=vol;vol()
 /* keyboard media keys, headset buttons, lock screen */
 if('mediaSession'in navigator)for(const[k,f]of[['play',go2],['pause',pause],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])navigator.mediaSession.setActionHandler(k,f);
 
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=toggle;
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('play').onclick=e=>e.shiftKey&&!isNar()?stop():toggle();
+/* Shift + click on the play button stops and empties the LCD, like a reload (VO) */
+function stop(){if(play){load(null);refresh()}}
+{const look=on=>{on=on&&!isNar();if(on!=halt){halt=on;lcd()}},over=()=>$('play').matches(':hover');
+ for(const n of['pointerenter','pointermove'])$('play').addEventListener(n,e=>look(e.shiftKey));
+ $('play').addEventListener('pointerleave',()=>look(false));
+ for(const n of['keydown','keyup'])addEventListener(n,e=>{if(e.key=='Shift')look(n=='keydown'&&over())});
+ addEventListener('blur',()=>look(false))}
 $('q').oninput=()=>{$('body').scrollTop=0;list()};
 /* seek: click or drag */
 const seek=e=>{if(play?.t.file){const r=$('bar').getBoundingClientRect();au.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*dur();lcd()}};
@@ -288,7 +297,7 @@ $('body').onkeydown=e=>{const l=mine();if(l&&sel&&DEL(e)){e.preventDefault();con
 /* menus */
 const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);keepOff();list()};
 /* [label, what it does]: a function, an address, null = grayed out, or a list = submenu */
-const MENU={Datei:[['Fenster schließen',null]],
+const MENU={Datei:[['Neu',[['Wiedergabeliste',()=>$('add').click()]]],['Fenster schließen',null],['Neu starten',stop],['Mediathek synchronisieren',null],['Stream öffnen …',null],['Podcast abonnieren …',null]],
  Bearbeiten:[['Alle Titel markieren',check(true)],['Alle Markierungen aufheben',check(false)],['Suchen',()=>$('q').focus()],['Link zum Titel kopieren',()=>navigator.clipboard?.writeText(location.origin+link(cur()))]],
  Steuerung:[['Wiedergabe / Pause',toggle],['Nächster Titel',()=>step(1)],['Vorheriger Titel',()=>step(-1)],['Zufällig',()=>$('shuf').click()],['Wiederholen',()=>$('rep').click()]],
  get Darstellung(){return[['Als Liste',()=>setView('list')],['Als Alben',mine()?null:()=>setView('album')],['Als Cover Flow',()=>setView('flow')],['Cover ein-/ausblenden',()=>$('art').click()],['Gehe zum aktuellen Titel',goCur],['Fenster maximieren',()=>$('wmax').click()]]},
@@ -319,8 +328,8 @@ addEventListener('keyup',e=>{if(!isNar()&&press(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){shut();about(false);document.body.classList.remove('lib')}});
 
 /* pop-ups in the menu Hilfe: how to use the player, and bio with social media, which phones show in the sidebar instead */
-const HELP={Tasten:[['Leertaste','Wiedergabe / Pause'],['Pfeil links / rechts','vorheriger / nächster Titel'],['… in Cover Flow','Alben durchblättern'],['Enter','ausgewählten Titel abspielen'],['Entf','Titel aus einer Wiedergabeliste oder ganze Wiedergabeliste löschen']],
- Maus:[['Doppelklick auf Titel','abspielen'],['Doppelklick auf Wiedergabeliste','umbenennen'],['Titel oder Cover auf eine Wiedergabeliste ziehen','hinzufügen'],['Titel in einer Wiedergabeliste ziehen','Reihenfolge ändern']]};
+const HELP={Tasten:[['Leertaste','Wiedergabe / Pause'],['Pfeil links / rechts','vorheriger / nächster Titel'],['… in Cover Flow','Alben durchblättern'],['Enter','ausgewählten Titel abspielen'],['Delete','Titel aus einer Wiedergabeliste oder ganze Wiedergabeliste löschen']],
+ Maus:[['Doppelklick auf Titel','abspielen'],['Shift + Klick auf Wiedergabe','stoppen'],['Doppelklick auf Wiedergabeliste','umbenennen'],['Titel oder Cover auf eine Wiedergabeliste ziehen','hinzufügen'],['Titel in einer Wiedergabeliste ziehen','Reihenfolge ändern']]};
 const PAGES={Anleitung:()=>Object.entries(HELP).map(([h,l])=>`<h3>${h}</h3><dl>${l.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`).join(''),
  Info:()=>`${LOGO}<p>${esc(BIO)}</p><nav aria-label="Social Media">${SOCIAL.map(([n,url,i])=>`<a class="it" href="${url}" target="_blank" rel="noopener">${ic(i)}<span>${esc(n)}</span>${ic('ext')}</a>`).join('')}</nav>`};
 const about=name=>{const was=$('about');was?.remove();if(!name){if(was)$('body').focus({preventScroll:true});return}
@@ -414,6 +423,17 @@ lcd();if(sel)see(sel);
   el.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const u=e.deltaMode==1?33:e.deltaMode==2?b.clientHeight:1,x=e.shiftKey&&!e.deltaX;b.scrollBy({left:(x?e.deltaY:e.deltaX)*u,top:x?0:e.deltaY*u})},{passive:false})};
  bar($('sv'),'clientY','clientHeight','scrollHeight','scrollTop','top','height');
  bar($('sh'),'clientX','clientWidth','scrollWidth','scrollLeft','left','width')}
+
+/* no right-click menu of the browser (VO); phones keep theirs, a long press on a link needs it */
+addEventListener('contextmenu',e=>{if(!isNar())e.preventDefault()});
+
+/* ---------- DARK MODE OF THE LCD ---------- */
+/* The little play sign in the LCD (#lm) is a hidden switch (VO). By itself the LCD turns dark after 15 s in which nobody uses it, with or
+   without a song, and stays so; whoever used the switch, decides. The change itself is in site.css (--df) */
+{const L=$('lcd');let timer=0,hand=false;
+ const arm=()=>{clearTimeout(timer);if(!hand)timer=setTimeout(()=>L.classList.add('dark'),15000)};
+ $('lm').addEventListener('click',()=>{hand=true;clearTimeout(timer);L.classList.toggle('dark')});
+ L.addEventListener('pointerdown',arm);for(const n of['play','pause','emptied'])au.addEventListener(n,arm);arm()}
 
 /* ---------- CURSOR ---------- */
 /* CUR_PX is the size of one cursor pixel: 1 = like the system cursor, 1.5 = half as big again */
