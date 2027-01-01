@@ -8,3 +8,4 @@ CLAUDE.local.md
 .vercel
 .env*
 .guestbook-local.json
+/*.mp3

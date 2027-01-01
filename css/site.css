@@ -44,6 +44,8 @@ img{display:block}
 #l2 span{font-size:8px}
 #l2.nf{left:18px;right:18px;justify-content:center}
 #bar{left:43px;right:43px;bottom:3.7px;height:7px;border:1px solid #565945;background:linear-gradient(#c3caa8,#dce2c4)}
+/* times with hours (podcasts) need more room */
+.hrs #bar{left:51px;right:51px}
 #fill{height:100%;width:0;background:linear-gradient(#8b8f78,#55583f 55%,#6a6d56)}
 #lm{left:6px;top:14px}#dd{right:6px;top:14.95px}#dd:after{content:'';position:absolute;inset:-7px -6px -5px -5px}
 /* the logo shows while nothing plays */

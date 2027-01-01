@@ -71,6 +71,30 @@ RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],re
    a title may exist only once per album, and only once among the singles */
 const plain=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 tracks.forEach(t=>t.slug=(t.single?'single/':t.album&&plain(t.album)+'/')+plain(t.name.replace(/\.(mp3|ogg)$/,'')));
+/* Podcasts with VO as a guest, newest first. The audio file comes straight from the podcast's own host (address from its RSS feed), nothing is stored here.
+   hide:1 leaves an episode out everywhere; delete it to bring the episode back. No file = only the link to the episode. mb = size of the file, from = where the link leads.
+   They are tracks like the songs (pod:true), but only on the page Podcasts: not in Musik, its shuffle or FKA Radio */
+const PODCASTS=[
+ {hide:1,name:'Folge 174 - Je besser desto besser (mit VO)',album:'Öpis dSuufä und ä Gschicht',date:'2026-04-05',time:'3:51:35',mb:195,from:'Spotify',
+  url:'https://open.spotify.com/episode/1jB2cZYd31Ms5yYBNrcBHE',
+  file:'https://cdn.stationista.com/56/624a96d2404166335e565856/audio/5a/69d2c88af0ea8ac0ad00845a/57fce101c9a79663b7105e1b24a5c40c.mp3',
+  cover:'https://cdn.stationista.com/56/624a96d2404166335e565856/images/3d/69d2c86e543f6c1da90c673d/ep/69d2c6450b4494e9be044021_feed.jpg'},
+ {name:'Dialäck Du Mir_Mittwoch, 28. Januar 2026',album:'Dialäck du mir',date:'2026-01-28',time:'2:00:00',mb:288,from:'SoundCloud',
+  url:'https://soundcloud.com/user-850740353/dialaeck-du-mir_mittwoch-28',
+  file:'https://feeds.soundcloud.com/stream/2273695643-user-850740353-dialaeck-du-mir_mittwoch-28.mp3',
+  cover:'https://i1.sndcdn.com/artworks-Nrfn403wCeQfX4f5-Z7b6FQ-t500x500.jpg'},
+ {name:'HipHop ir Aareschloufe #20 (Mit VO)',album:'HipHop ir Aareschloufe',date:'2025-11-24',time:'1:00:00',mb:0,from:'Spotify',
+  url:'https://open.spotify.com/episode/6iUdipAgpsdmRkByGh4h1k',file:'',
+  cover:'https://image-cdn-ak.spotifycdn.com/image/ab67656300005f1ffb24e69164230aba092f8a79'},
+ {name:'VO - Aight On Air mit Otis (Staffel 1 Folge 3)',album:'Aight On Air',date:'2023-03-22',time:'59:48',mb:51,from:'Podigee',
+  url:'https://aightonair.podigee.io/3-new-episode',
+  file:'https://audio.podigee-cdn.net/1053754-m-4614555428ba311fe3c282e462ee6400.mp3?source=feed',
+  cover:'https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/53/c4/01/53c401d7-2a16-ff97-69b2-ffbc2e307229/mza_16817038689322872121.png/600x600bb.jpg'},
+ {name:'Ohrägrübler #07 (Mit VO & Astro Burger)',album:'Näbegrüüsch',date:'2022-12-04',time:'1:42:52',mb:87,from:'Stationista',
+  url:'https://naebegrueuesch.stationista.com/ohraegruebler-07-mit-vo-astro-burger_634d21e9ea8b4d1b057404b9',
+  file:'https://cdn.stationista.com/8f/6014d732f7de451acb148a8f/audio/f6/638d1be58054fa368b283bf6/01a3a52eb197598288e0a136ed241928.mp3',
+  cover:'https://cdn.stationista.com/8f/6014d732f7de451acb148a8f/images/83/638d308d61f67b7bb4247c83/ep/634d21e9ea8b4d1b057404b9_feed.jpg'}].filter(p=>!p.hide);
+PODCASTS.forEach((p,i)=>tracks.push({...p,id:tracks.length+1,rel:RELEASES.length+i,n:i+1,sec:p.time.split(':').reduce((a,b)=>a*60+ +b,0),artist:'',year:+p.date.slice(0,4),genre:'Podcast',single:false,pod:true,on:true,slug:plain(p.album)+'/'+plain(p.name)}));
 const relOf=t=>RELEASES.findIndex(r=>r[0]==t);
 const LINKS=[
  ['Spotify','https://open.spotify.com/artist/0cov2eK8LSsUSYS1qZYFkT','lspot'],
@@ -91,15 +115,16 @@ const SIDE=[
  /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
  {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
  {h:'LINKS',fold:1,open:1,items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
+ {h:'PODCASTS',only:'phone',items:PODCASTS.map(p=>['',p.album,'pod',{url:p.url}])},
  {h:'IG',only:'phone',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
 /* these artists are only on an iPod, not in Musik and so not in its shuffle either (VO). homeOf: where a song is found */
 const PODS={'DONNIE DARKSOME':'touch','AL¥X VANCE BITCH':'classic'};
-const homeOf=t=>PODS[t.artist]||'music';
+const homeOf=t=>t.pod?'pod':PODS[t.artist]||'music';
 /* what each sidebar item shows; anything not listed is empty */
 /* FKA Radio: how many times a song plays per round (VO). The jingles and ads 3 times: everything from FKA Radio and the Yangboy$ features on FKA Radio 2.
    Exceptions by title in TIMES, all other songs once. HITS = singles that play more often; the same song on the album comes on top (PHONE OFF: 2 + 1 = 3) */
 const TIMES={'Rich (Feat. Jonny Bunko)':1,'Mon Nom (Feat. Frère JJJ)':2,'2602':2};
 const HITS={'PHONE OFF':2,'Älü':3,'Kes Beides (Feat. Milena Patagônia)':2,'nice gsi bro (REMIX)':2,'nice gsi bro':2,'instaworld':2,'mis läbe isch so geil':2};
 const times=t=>t.single&&HITS[t.name]||(t.rel==relOf('FKA Radio')?TIMES[t.name]??3:t.rel==relOf('FKA Radio 2')&&t.name.includes('Yangboy$')?3:1);
-const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};
+const SHOW={pod:t=>t.pod,music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

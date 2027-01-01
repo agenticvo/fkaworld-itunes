@@ -10,3 +10,4 @@ css/phone-player.css
 audio/README.txt
 .env*
 .guestbook-local.json
+/*.mp3

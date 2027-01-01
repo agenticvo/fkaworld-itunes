@@ -4,14 +4,19 @@ const au=new Audio,dur=()=>isFinite(au.duration)?au.duration:play.t.sec;
 const SLOGAN=$('rsub').textContent;
 const isNar=()=>document.body.classList.contains('nar');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* from one hour on h:mm:ss (podcasts) */
+const mm=s=>(s<3600?Math.floor(s/60):Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'))+':'+String(Math.floor(s%60)).padStart(2,'0');
 /* columns: one order and one set of widths for all views. The album view leaves out Album, its covers already show it.
    W.name=0 means "take the free space"; the first resize freezes it and spare space moves to the right edge */
-let ORDER=['name','sec','artist','album','year','genre'];
-const W={cover:100,n:30,name:0,sec:38,artist:60,album:102,year:30,genre:66},LABEL={name:'Titel',sec:'Länge',artist:'Interpret',album:'Album',year:'Jahr',genre:'Genre'};
-const cols=()=>ORDER.filter(k=>k!='album'||!albums);
-const COLS=()=>[...albums?[['id','Album'],['n','']]:[['id','']],...cols().map(k=>[k,LABEL[k]])];
-function setCols(){const c=['n',...cols()],s=$('list').style;s.setProperty('--cols',c.map(k=>k=='name'&&!W.name?'minmax(90px,1fr)':W[k]+'px').join(' ')+(W.name?' minmax(0,1fr)':' 0px'));
+let ORDER=['name','sec','artist','album','date','year','genre'];
+const W={cover:100,n:30,name:0,sec:38,artist:60,album:102,date:58,year:30,genre:66},LABEL={name:'Titel',sec:'Länge',artist:'Interpret',get album(){return src=='pod'?'Podcast':'Album'},date:'Datum',year:'Jahr',genre:'Genre'};
+/* wider columns on the page Podcasts: these widths are swapped with the normal ones when the page is opened or left */
+const WPOD={sec:52,album:136};let podW=false;
+const swapW=()=>{if(podW==(src=='pod'))return;podW=!podW;for(const k in WPOD)[W[k],WPOD[k]]=[WPOD[k],W[k]]};
+/* the page Podcasts shows the date of the episode instead of artist, year and genre */
+const cols=()=>ORDER.filter(k=>(k!='album'||!albums)&&(src=='pod'?!['artist','year','genre'].includes(k):k!='date'));
+const COLS=()=>[...albums?[['id',LABEL.album],['n','']]:[['id','']],...cols().map(k=>[k,LABEL[k]])];
+function setCols(){swapW();const c=['n',...cols()],s=$('list').style;s.setProperty('--cols',c.map(k=>k=='name'&&!W.name?'minmax(90px,1fr)':W[k]+'px').join(' ')+(W.name?' minmax(0,1fr)':' 0px'));
  s.setProperty('--cw',W.cover+'px');s.setProperty('--tw',c.reduce((a,k)=>a+(W[k]||90),0)+'px')}
 const cmp=(a,b,k)=>typeof a[k]=='string'?a[k].localeCompare(b[k],'de'):a[k]-b[k];
 /* ---------- MEMORY ---------- */
@@ -23,7 +28,7 @@ const keepOff=()=>put('off',tracks.filter(t=>!t.on).map(key)),keepShut=()=>put('
 
 /* ---------- PLAYLISTS ---------- */
 /* the visitor's own playlists, kept in their browser: {id, name, t: song keys in order}. A key is cover slug / track number */
-const key=t=>t.cover.slice(7,-4)+'/'+t.n;
+const key=t=>t.pod?'pod/'+t.slug:t.cover.slice(7,-4)+'/'+t.n;
 const readLists=()=>{const l=got('playlists');return Array.isArray(l)?l.filter(l=>l?.id&&Array.isArray(l.t)):[]};
 let lists=readLists(),edit=null;
 const keep=()=>put('playlists',lists);
@@ -45,7 +50,7 @@ function move(l,t,to){const from=place(l,t),old=[t,play?.t].map(x=>x&&place(l,x)
 const live=t=>t?.base&&!(mine()&&place(mine(),t)>=0)?t.base:t;
 const songsIn=()=>{const l=mine();return l?tracks.flatMap(t=>places(l,t).map((_,nth)=>copy(t,nth))):tracks.filter(SHOW[src]||(()=>false))};
 const view=()=>{const l=mine(),V=viewAll();return l&&sort=='id'?V.sort((a,b)=>(place(l,a)-place(l,b))*dir):V};
-const viewAll=()=>{const q=$('q').value.trim().toLowerCase(),byRel=['id','artist','year','genre'].includes(sort);
+const viewAll=()=>{const q=$('q').value.trim().toLowerCase(),byRel=['id','artist','date','year','genre'].includes(sort);
  return songsIn().filter(t=>!q||[t.name,t.artist,t.album,t.year].join(' ').toLowerCase().includes(q))
  .sort((a,b)=>albums?(byRel?cmp(a,b,sort=='id'?'rel':sort)*dir||a.id-b.id:a.rel-b.rel||cmp(a,b,sort)*dir||a.id-b.id):cmp(a,b,sort)*dir||a.id-b.id)};
 /* the speaker beside the song in the display; without sound waves while paused (VO) */
@@ -60,7 +65,7 @@ function side(){$('side').innerHTML='<div id="nav">'+SIDE.map((g,gi)=>g.hide||g.
 let colDrag=null;
 function head(){$('list').classList.toggle('av',albums);$('list').classList.toggle('cf',flow);$('flow').hidden=!flow;setCols();$('head').innerHTML=COLS().map(([k,l])=>`<button data-k="${k}" aria-label="Sortieren nach ${l||'Nummer'}"${k==sort?' data-on':''}${k==colDrag?' class="mv"':''}>${k==sort?ic(dir>0?'up':'down',1,'ar'):''}${l}<i class="rz"></i></button>`).join('')+'<span></span>';$('head').scrollLeft=$('body').scrollLeft}
 const text=k=>t=>`<span title="${esc(t[k])}">${esc(t[k])}</span>`;
-const CELL={name:t=>`<span class="c2"><b data-ck>${ic(t.on?'on':'no')}</b><span title="${esc(t.name)}">${esc(t.name)}</span></span>`,sec:t=>`<span class="c3">${t.time}</span>`,artist:text('artist'),album:text('album'),year:t=>`<span>${t.year}</span>`,genre:text('genre')};
+const CELL={name:t=>`<span class="c2"><b data-ck>${ic(t.on?'on':'no')}</b><span title="${esc(t.name)}">${esc(t.name)}</span></span>`,sec:t=>`<span class="c3">${t.time}</span>`,artist:text('artist'),album:text('album'),date:t=>`<span>${t.date?t.date.split('-').reverse().join('.'):''}</span>`,year:t=>`<span>${t.year}</span>`,genre:text('genre')};
 const row=t=>`<div class="r ${t.on?'':'off'}" role="option" id="r${t.id}" data-n="${t.id}" aria-selected="${sel==t}"><span class="c1">${mine()?place(mine(),t)+1:t.n}<i>${mark(t)?ic(mark(t)):''}</i></span>${cols().map(k=>CELL[k](t)).join('')}<span></span></div>`;
 const blank=(n,at='')=>(`<div class="r" aria-hidden="true"${at}>`+'<span></span>'.repeat(cols().length+2)+'</div>').repeat(Math.max(0,n));
 /* empty rows from the last song down to the bottom edge; rowsUsed = rows the songs take */
@@ -80,8 +85,8 @@ function list(){const R=src=='radio'||isNar();$('rsub').textContent=isNar()&&onA
  $('head').style.paddingRight=b.offsetWidth-b.clientWidth+'px';
  b.scrollTop=y;sel?b.setAttribute('aria-activedescendant','r'+sel.id):b.removeAttribute('aria-activedescendant');
  if(flow)flowBuild(V);
- const s=V.reduce((a,t)=>a+t.sec,0),m=Math.round(s/60),h2=Math.floor(m/60),mb=String(Math.round(s*.04)).replace(/\B(?=(\d{3})+$)/g,'’'); /* .04 MB per second = MP3 at 320 kbit/s */
- $('stat').textContent=!V.length?'':`${V.length} Titel, ${h2?h2+' Std., ':''}${m%60} Min.${nar?'':`, ${mb} MB`}`}
+ const s=V.reduce((a,t)=>a+t.sec,0),m=Math.round(s/60),h2=Math.floor(m/60),mb=String(Math.round(V.reduce((a,t)=>a+(t.mb??t.sec*.04),0))).replace(/\B(?=(\d{3})+$)/g,'’'); /* .04 MB per second = MP3 at 320 kbit/s */
+ $('stat').textContent=!V.length?'':`${V.length} ${src=='pod'?'Episoden':'Titel'}, ${h2?h2+' Std., ':''}${m%60} Min.${nar?'':`, ${mb} MB`}`}
 /* ---------- COVER FLOW ---------- */
 /* a = first song of each album in view, p = position on screen, t = where it is heading, c = cover size */
 const cf={a:[],p:0,t:0,c:0,key:'',run:0,last:0},calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -112,7 +117,7 @@ $('frz').onpointerdown=e=>{if(e.button||!e.isPrimary)return;const h=$('frz'),L=$
  h.onlostpointercapture=()=>h.onpointermove=h.onlostpointercapture=null};
 $('fbar').oninput=()=>flowGo(+$('fbar').value);
 $('flow').onkeydown=e=>{const k={ArrowLeft:cf.t-1,ArrowRight:cf.t+1,Home:0,End:cf.a.length-1}[e.key];
- if(k!=null)flowGo(k);else if(e.key=='Enter')start(cf.a[cf.t]);else return;e.preventDefault()};
+ if(k!=null)flowGo(k);else if(e.key=='Enter')start(cf.a[cf.t],false,'still');else return;e.preventDefault()};
 let wheel=0,wheelAt=0;
 $('flow').addEventListener('wheel',e=>{e.preventDefault();if(e.timeStamp-wheelAt>250)wheel=0;wheelAt=e.timeStamp;
  wheel+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?33:1);const n=Math.trunc(wheel/50);if(n){wheel-=n*50;flowGo(cf.t+Math.max(-3,Math.min(3,n)))}},{passive:false});
@@ -122,7 +127,7 @@ $('flow').onpointerdown=e=>{if(e.button||e.target==$('fbar')||!cf.a.length)retur
  $('flow').setPointerCapture(e.pointerId);
  $('flow').onpointermove=m=>{const d=m.clientX-x;if(!moved&&Math.abs(d)<5)return;moved=cf.drag=true;cf.p=Math.max(-.4,Math.min(cf.a.length-.6,p-d/unit));flowDraw();flowGo(Math.round(cf.p))};
  const end=u=>{$('flow').onpointermove=$('flow').onpointerup=$('flow').onpointercancel=null;cf.drag=false;
-  if(!moved&&hit!=null&&u.type=='pointerup'){const twice=cf.hit==hit&&u.timeStamp-cf.last<400;cf.hit=hit;cf.last=u.timeStamp;if(twice&&hit==cf.t){cf.last=0;return start(cf.a[cf.t])}flowGo(+hit)}
+  if(!moved&&hit!=null&&u.type=='pointerup'){const twice=cf.hit==hit&&u.timeStamp-cf.last<400;cf.hit=hit;cf.last=u.timeStamp;if(twice&&hit==cf.t){cf.last=0;return start(cf.a[cf.t],false,'still')}flowGo(+hit)}
   flowRun()};
  $('flow').onpointerup=$('flow').onpointercancel=end};
 
@@ -142,11 +147,11 @@ const TITLE=document.title,FEAT=/ \(Feat\. ([^)]+)\)/;
 const tab=t=>[t.name.replace(FEAT,''),[...t.artist.split(' & '),t.name.match(FEAT)?.[1]].filter(Boolean).join(', ')].filter(Boolean).join(' • ');
 /* halt = the mouse is on the play button while Shift is held: it turns into a stop button */
 let halt=false;
-function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);
+function lcd(){const P=play,F=!!play?.t.file;$('lcd').classList.toggle('idle',!P);$('lcd').classList.toggle('hrs',F&&dur()>=3600);
  line($('l1'),P?play.t.name:'');
  line($('l3'),P?[play.t.artist,play.t.album].filter(Boolean).join(' – '):'');
  $('t0').textContent=F?mm(au.currentTime):'';$('t1').textContent=F?'-'+mm(Math.max(0,dur()-au.currentTime)):'';
- $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url)$('bc').href=play.t.url;
+ $('bc').hidden=!P||F;$('l2').classList.toggle('nf',!F);if(P&&$('bc').getAttribute('href')!=play.t.url){$('bc').href=play.t.url;$('bc').textContent=`Auf ${play.t.from||'Bandcamp'} hören`}
  $('fill').style.width=(F?au.currentTime/dur():0)*100+'%';
  $('bar').hidden=!F;
  /* draw the icon only when it changes: replacing it while the mouse button is down swallows the click */
@@ -156,19 +161,23 @@ const refresh=()=>{pane&&side();list();lcd()};
 
 /* ---------- ACTIONS ---------- */
 /* One <audio> element. play.t is the song in the display; songs without a file only show their Bandcamp link */
-const see=t=>$('r'+t.id)?.scrollIntoView({block:'nearest'});
+/* brings a song into view, only up or down, never sideways (VO). Normally to the middle of the list (VO).
+   how: 'still' = not at all if it is already visible (chosen by hand in the list), 'edge' = just as far as needed (arrow keys) */
+const see=(t,how)=>{const b=$('body'),r=$('r'+t.id);if(!r||!b.offsetHeight)return;
+ const B=b.getBoundingClientRect(),R=r.getBoundingClientRect(),z=B.height/b.offsetHeight,y=(R.top-B.top)/z,h=R.height/z,H=b.clientHeight,out=y<-.5?-1:y+h>H+.5?1:0;
+ if(how&&!out)return;b.scrollTop+=how=='edge'?out<0?y:y+h-H:y-(H-h)/2};
 const link=t=>t?'/#/'+t.slug:'/';
 const address=t=>history.replaceState(history.state,'',link(t));
 function load(t){play=t?{t}:null;if(t)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
  address(t);
- if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,sizes:'480x480',type:'image/jpeg'}]}):null}
+ if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist||t.album,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,...t.pod?{}:{sizes:'480x480',type:'image/jpeg'}}]}):null}
 const go2=()=>au.play().catch(()=>lcd());
 /* a song chosen by hand starts a new shuffle round */
-function start(t,inDeck){if(!t)return;if(!inDeck){deckKey='';onAir=false}load(t);if(t.file)go2();refresh();see(t)}
+function start(t,inDeck,how){if(!t)return;if(!inDeck){deckKey='';onAir=false}load(t);if(t.file)go2();refresh();see(t,how)}
 function pause(){au.pause()}
 /* after a pause the same song goes on, even when another one is selected; a double click or Enter starts that one (VO) */
-function toggle(){if(play&&!au.paused)return pause();if(play?.t.file)return go2();if(src=='radio')return radio();if(shuf&&!sel&&!play)return void step(1,true);start(sel||view().find(t=>t.on&&t.file))}
+function toggle(){if(play&&!au.paused)return pause();if(play?.t.file)return go2();if(src=='radio')return radio();if(shuf&&!sel&&!play)return void step(1,true);start(sel||view().find(t=>t.on&&t.file),false,'still')}
 /* Shuffle: deck is the current view in random order, each song once. It covers all songs, also those without a file.
    auto = the player moves on by itself: it skips songs without a file, otherwise the music would stop there */
 let deck=[],deckKey='';
@@ -217,7 +226,11 @@ au.onplay=()=>{address(play?.t);lcd()};au.onpause=()=>lcd();
 /* rep: 0 = off, 1 = the whole list, 2 = just this song */
 au.onended=()=>{if(rep==2){au.currentTime=0;return go2()}
  const V=view().filter(t=>t.on&&t.file);if(shuf||onAir?!step(1,true):!rep&&V.at(-1)==live(play?.t)){onAir=false;load(null);refresh()}else if(!shuf&&!onAir)step(1)};
-au.onerror=()=>{if(play){base(play.t).file='';refresh()}};
+/* podcasts: SoundCloud's stream addresses run out after two minutes, so a later jump or a long pause can fail. Then the file is asked for
+   again at the same place; only if that fails too within 10 s, the episode counts as not playable */
+let again=0;
+au.onerror=()=>{const t=play?.t;if(t?.pod&&t.file&&performance.now()-again>10000){again=performance.now();const at=au.currentTime,on=!au.paused;au.src=t.file;au.currentTime=at;if(on)go2();return}
+ if(play){base(play.t).file='';refresh()}};
 /* squared, because ears hear loudness that way */
 const vol=()=>au.volume=($('volume').value/100)**2;$('volume').oninput=vol;vol();
 /* keyboard media keys, headset buttons, lock screen */
@@ -312,15 +325,15 @@ $('body').onpointerdown=e=>{dragged=false;const b=$('body'),cv=e.target.closest(
 const rowOf=e=>byId(e.target.closest('[data-n]')?.dataset.n);
 $('body').onclick=e=>{if(dragged){dragged=false;return}if(document.body.classList.contains('lib'))return document.body.classList.remove('lib');
  const t=rowOf(e);if(!t)return;if(isNar())return start(t);if(e.target.closest('[data-ck]')){base(t).on=!t.on;keepOff();return list()}
- if(e.detail==2)return start(t);
+ if(e.detail==2)return start(t,false,'still');
  sel=t;pane&&side();pick();if(flow)flowBuild(view())};
 $('body').onkeydown=e=>{const l=mine();if(l&&sel&&DEL(e)){e.preventDefault();const V=view(),i=V.indexOf(sel);if(i<0)return;const gone=sel;l.t.splice(place(l,gone),1);keep();
   /* the later copies of the same song move up by one */
   const up=t=>t?.base&&t.base==base(gone)&&t.nth>(gone.nth||0)?copy(t.base,t.nth-1):t;
   sel=up(V[i+1]||V[i-1])||null;if(play)play.t=up(play.t);return refresh()}
  const V=view(),i=V.indexOf(sel),d={ArrowDown:1,ArrowUp:-1}[e.key];
- if(d){sel=V[Math.max(0,Math.min(V.length-1,i+d))]||null;refresh();sel&&see(sel)}
- else if(e.key=='Enter')start(sel);else return;e.preventDefault()};
+ if(d){sel=V[Math.max(0,Math.min(V.length-1,i+d))]||null;refresh();sel&&see(sel,'edge')}
+ else if(e.key=='Enter')start(sel,false,'still');else return;e.preventDefault()};
 
 /* menus */
 const go=s=>()=>{src=s;all()},check=v=>()=>{tracks.forEach(t=>t.on=v);keepOff();list()};
