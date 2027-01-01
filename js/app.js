@@ -20,7 +20,7 @@ function setCols(){swapW();const c=['n',...cols()],s=$('list').style;s.setProper
  s.setProperty('--cw',W.cover+'px');s.setProperty('--tw',c.reduce((a,k)=>a+(W[k]||90),0)+'px')}
 const cmp=(a,b,k)=>typeof a[k]=='string'?a[k].localeCompare(b[k],'de'):a[k]-b[k];
 /* ---------- MEMORY ---------- */
-/* Kept in the visitor's browser: playlists, unticked songs, folded sections, view.
+/* Kept in the visitor's browser: playlists, unticked songs, folded sections, the view of each page.
    Not kept on purpose (VO): the last song, columns, sorting and the last page; everybody starts at Musik with an empty LCD */
 const put=(k,v)=>{try{localStorage.setItem('fka-'+k,JSON.stringify(v))}catch{}};
 const got=k=>{try{return JSON.parse(localStorage.getItem('fka-'+k))}catch{return null}};
@@ -250,14 +250,16 @@ const seek=e=>{if(play?.t.file){const r=$('bar').getBoundingClientRect();au.curr
 $('bar').onpointerdown=e=>{$('bar').setPointerCapture(e.pointerId);seek(e);$('bar').onpointermove=seek};
 $('bar').onpointerup=$('bar').onpointercancel=()=>$('bar').onpointermove=null;
 for(const[id,f]of[['shuf',()=>{deckKey='';return shuf=!shuf}],['rep',()=>{rep=(rep+1)%3;$('rep').innerHTML=ic(rep==2?'rep1':'rep');$('rep').title=['Wiederholen: aus','Wiederholen: alle','Wiederholen: ein Titel'][rep];$('rep').setAttribute('aria-label',$('rep').title);return rep>0}],['art',()=>{pane=!pane;side();return pane}]])$(id).onclick=()=>$(id).setAttribute('aria-pressed',f());
-/* Playlists always open as a list and have no album view (VO). The buttons change that only until the playlist is left; it is not stored.
-   libView is the view of everything else, it comes back when the playlist is left */
-let libView='album',viewSrc=src;
+/* Every page (Musik, Podcasts, the iPods, the CD) keeps its own view (VO): views = {music:'flow', ...}.
+   FIRST = what new visitors see (VO), all other pages start with the albums.
+   Playlists always open as a list and have no album view (VO). The buttons change that only until the playlist is left; it is not stored */
+let views={},viewSrc=src;const FIRST={pod:'flow',cd:'flow'};
+const viewOf=()=>mine()?'list':Object.values(VIEWS).includes(views[src])?views[src]:FIRST[src]||'album';
 /* v: 'list', 'album' or 'flow' */
 const VIEWS={vl:'list',va:'album',vf:'flow'};
 const useView=v=>{albums=v=='album';flow=v=='flow';for(const b in VIEWS)$(b).setAttribute('aria-pressed',VIEWS[b]==v);if(!COLS().some(([k])=>k==sort)){sort='id';dir=1}};
-const srcView=()=>{if(src==viewSrc)return;viewSrc=src;sel=live(sel);$('va').disabled=!!mine()||src=='radio';$('vl').disabled=$('vf').disabled=src=='radio';useView(mine()?'list':libView)};
-const setView=v=>{if(v=='album'&&mine()||src=='radio')return;useView(v);if(!mine()){libView=v;put('view',v)}$('body').scrollTop=0;head();list();sel&&see(sel)};
+const srcView=()=>{if(src==viewSrc)return;viewSrc=src;sel=live(sel);$('va').disabled=!!mine()||src=='radio';$('vl').disabled=$('vf').disabled=src=='radio';useView(viewOf())};
+const setView=v=>{if(v=='album'&&mine()||src=='radio')return;useView(v);if(!mine()){views[src]=v;put('view',views)}$('body').scrollTop=0;head();list();sel&&see(sel)};
 for(const b in VIEWS)$(b).onclick=()=>setView(VIEWS[b]);
 const goCur=()=>{const t=base(play?.t);if(t){src=homeOf(t);sel=t;$('q').value='';all();see(t)}};
 $('body').onscroll=()=>$('head').scrollLeft=$('body').scrollLeft;
@@ -433,7 +435,8 @@ addEventListener('hashchange',()=>{if(history.state!==here)return;const t=linked
 {const off=got('off'),shut=got('shut'),v=got('view');
  if(Array.isArray(off))tracks.forEach(t=>t.on=!off.includes(key(t)));
  if(Array.isArray(shut))SIDE.forEach(g=>{if(g.fold)g.open=!shut.includes(g.h)});
- side();head();fit();if(['list','flow'].includes(v))setView(v);}
+ side();head();fit();/* until January 2027 one view was stored for all pages: it stays the view of Musik */
+ views=typeof v=='string'?{music:v}:v||{};if(viewOf()!='album'){useView(viewOf());head();list()}}
 lcd();if(sel)see(sel);
 
 /* keeps the LCD pixel grid aligned to real screen pixels */
