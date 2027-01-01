@@ -95,7 +95,7 @@ img{display:block}
 #side h2 button{display:flex;align-items:center;gap:2px;font-weight:700}
 #side section{margin-bottom:6px}
 .it{display:flex;align-items:center;width:100%;height:16px;padding:0 4px 0 26px;gap:3px;text-align:left;position:relative}
-.it{color:inherit;text-decoration:none}:is(a.it,.it[data-to]):hover span{text-decoration:underline}a.it>:last-child{opacity:.55}#side :is(a.it,.it[data-to]) span{flex:0 1 auto}
+.it{color:inherit;text-decoration:none}:is(a.it,.it[data-to]):hover span{text-decoration:underline}a.it>span+*{opacity:.55}#side :is(a.it,.it[data-to]) span{flex:0 1 auto}
 .it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:16px}
 /* a bit more room before the eject button, so that "Donnie's iPod Touch" fits in bold */
 button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] span{letter-spacing:0}
@@ -301,7 +301,6 @@ body:not(.nar) #side .shut .it{display:none}
 .night.nar #rtop b{color:#b4c0d8}.night.nar #rtop p,.night.nar #pow{color:#8e99af}
 .night.nar #radio button{color:#e6eaf2;border-color:#0b0d12;background:linear-gradient(#566072,#3f4858 48%,#2f3745 52%,#3b4454);box-shadow:0 1px 1px #0006,inset 0 1px #ffffff2e}
 .night.nar #radio button:active{background:linear-gradient(#232934,#323a48);box-shadow:inset 0 1px 2px #0008}
-.night.nar a.it>:last-child{filter:brightness(1.7)}
 .night.nar #tape img{filter:brightness(0) invert(.9)}
 .night.nar #radio #gform [type=reset]{color:#ff8f87;border-color:#7d3532}
 .night.nar #guest,.night.nar #pow{border-color:#3a4150}
