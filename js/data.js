@@ -115,7 +115,7 @@ const SIDE=[
  /* filled with the visitor's own playlists, see PLAYLISTS in app.js; not shown while there are none */
  {h:'WIEDERGABELISTEN',own:1,only:'desk',fold:1,open:1,items:[]},
  {h:'LINKS',fold:1,open:1,items:LINKS.map(([name,url,icon])=>['',name,icon,{url}])},
- {h:'PODCASTS',only:'phone',items:PODCASTS.map(p=>['',p.album,'pod',{url:p.url}])},
+ /* hidden on phones for now (VO) */{h:'PODCASTS',hide:1,only:'phone',items:PODCASTS.map(p=>['',p.album,'pod',{url:p.url}])},
  {h:'IG',only:'phone',items:SOCIAL.map(([name,url,icon])=>['',name,icon,{url}])},
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
 /* these artists are only on an iPod, not in Musik and so not in its shuffle either (VO). homeOf: where a song is found */

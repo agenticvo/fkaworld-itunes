@@ -473,6 +473,14 @@ addEventListener('contextmenu',e=>{if(!isNar())e.preventDefault()});
    for the balance, without a function. The change itself is in site.css (--df) */
 $('dd').addEventListener('click',()=>$('lcd').classList.toggle('dark'));
 
+/* ---------- DARK MODE OF THE PHONE PAGE ---------- */
+/* its own switch in the upper right corner (VO), independent of the LCD. Starts light, the choice is kept in the browser. The colours are in site.css (.night) */
+const night=(()=>{const B=document.body,m=document.querySelector('meta[name=theme-color]'),day=m.content;let on=got('night')===true;
+ const show=()=>{B.classList.toggle('night',on);$('night').setAttribute('aria-checked',on);m.content=isNar()?on?'#1a1d25':'#d2d6e1':day};
+ $('night').onclick=()=>{on=!on;put('night',on);show();pixels()};addEventListener('resize',show);show();
+ /* without a touch listener iPhones do not show the pressed look */
+ $('night').addEventListener('touchstart',()=>{},{passive:true});return()=>on&&isNar()})();
+
 /* ---------- PIXEL LOGO ---------- */
 /* the Yangboy$ logo on the radio page in 8-bit pixels (VO). It stands still; while the radio plays, drops run down through its columns:
    they take the pixels away and new ones fall into place. When the radio stops, the last drops finish.
@@ -501,7 +509,7 @@ const pixels=(()=>{const DOT=.7,THIN=36,RISE=12000,DOWN=1500,GONE=340,FALL=260,T
   /* t = when the next drop starts, dots = [row, when the drop gets there] */
   cols=Array.from({length:n},(_,i)=>{const dots=data.map(d=>{const l=[];if(d)for(let j=0;j<m;j++)if(d[(j*n+i)*4+3]>THIN)l.push([j,j/m*DOWN+Math.random()*180]);return l});return{dots,face:goal,to:goal,on:false,gone:0,t:wait(now)}})};
  const frame=now=>{run=0;if($('radio').hidden)return;if(both&&!seen)return;const air=onAir&&!au.paused&&!calm.matches,live=air||both&&!calm.matches;let busy=live;if(!air)from=0;else from||=now;
-  if(now-last>=40||!live){last=now;const L=air?Math.max(both?.08:0,level(now-from)):live?.08:0;x.clearRect(0,0,c.width,c.height);x.fillStyle='#7c89a3';glitch(now,live);
+  if(now-last>=40||!live){last=now;const L=air?Math.max(both?.08:0,level(now-from)):live?.08:0;x.clearRect(0,0,c.width,c.height);x.fillStyle=night()?'#a3b1cf':'#7c89a3';glitch(now,live);
    if(both&&live){turn||=now+TURN/2;if(now>=turn){turn=now+TURN;goal=1-goal;for(const k of cols)if(!k.on)k.t=now+Math.random()*SWEEP}}
    cols.forEach((k,i)=>{
     if(k.on&&now-k.t>DOWN+180+k.gone+FALL){k.on=false;k.face=k.to;k.t=k.face==goal?wait(now):now+Math.random()*400}

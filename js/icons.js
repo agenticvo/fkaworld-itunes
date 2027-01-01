@@ -42,6 +42,8 @@ spk:tri(7,8,'M.500 2.700h2L5.500.500v7l-3-2.200h-2z','#3a3a3a'),
 spk2:[11,8,`<path d="M.500 2.700h2L5.500.500v7l-3-2.200h-2z" fill="#3a3a3a"/><path d="M6.700 2.500a2.200 2.200 0 0 1 0 3M8.300 1.200a4 4 0 0 1 0 5.600" fill="none" stroke="#5a5a5a" stroke-width=".9"/>`],
 v1:[12,8,'<path d="M0 1h12M0 3h12M0 5h12M0 7h12" stroke="#2f2f2f" stroke-width=".9"/>'],
 v2:[12,8,'<path d="M4.500 1H12M4.500 3H12M4.500 5H12M4.500 7H12" stroke="#2f2f2f" stroke-width=".9"/><path d="M0 .550h3.200v2.900H0zM0 4.550h3.200v2.900H0z" fill="#2f2f2f"/>'],
+/* switch of the dark mode on phones: abstract on purpose, in the style of the three view icons (VO) */
+half:[12,8,'<path d="M5.200 0A4 4 0 0 0 5.200 8z" fill="#2f2f2f"/><path d="M6.700 1h2.600M6.700 3H12M6.700 5H12M6.700 7h2.600" stroke="#2f2f2f" stroke-width=".9"/>'],
 v3:[14,8,'<path d="M.500 .500v7M2.500 .900v6.200M13.500 .500v7M11.500 .900v6.200" stroke="#2f2f2f" stroke-width=".8"/><path d="M4 .900h6v6.200H4z" fill="#2f2f2f"/>'],
 mag:[15,11,'<circle cx="4.600" cy="4.600" r="3.300" fill="none" stroke="#444" stroke-width="1.400"/><path d="M7 7l2.700 2.900" stroke="#444" stroke-width="1.700"/><path d="M10.300 4.700h4L12.300 7z" fill="#444"/>'],
 plus:tri(10,10,'M4 0h2v4h4v2H6v4H4V6H0V4h4z','#2f2f2f'),
