@@ -97,4 +97,8 @@ const SIDE=[
 const PODS={'DONNIE DARKSOME':'touch','AL¥X VANCE BITCH':'classic'};
 const homeOf=t=>PODS[t.artist]||'music';
 /* what each sidebar item shows; anything not listed is empty */
-const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),radio:t=>/^FKA Radio/.test(t.album),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};
+/* FKA Radio: how many times a song plays per round (VO). The jingles and ads 3 times: everything from FKA Radio and the Yangboy$ features on FKA Radio 2.
+   Exceptions by title in TIMES, all other songs once */
+const TIMES={'Rich (Feat. Jonny Bunko)':1,'Mon Nom (Feat. Frère JJJ)':2,'2602':2};
+const times=t=>t.rel==relOf('FKA Radio')?TIMES[t.name]??3:t.rel==relOf('FKA Radio 2')&&t.name.includes('Yangboy$')?3:1;
+const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

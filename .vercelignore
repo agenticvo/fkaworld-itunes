@@ -9,3 +9,4 @@ serve.py
 css/phone-player.css
 audio/README.txt
 .env*
+.guestbook-local.json

@@ -1,9 +1,40 @@
 """Local test server: python serve.py, then open http://localhost:8123
 Does two things the web host must do too: wrong addresses show 404.html, and MP3s can be read in parts (needed for seeking)."""
-import os, re
+import json, os, re, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+GUESTS = '.guestbook-local.json'  # test entries of the guestbook, online it is api/guestbook.mjs
+
+def guests():
+    if not os.path.exists(GUESTS):
+        return []
+    with open(GUESTS, encoding='utf8') as f:
+        return json.load(f)
+
 class Handler(SimpleHTTPRequestHandler):
+    def reply(self, data, code=200):
+        body = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == '/api/guestbook':
+            return self.reply(guests()[:200])
+        super().do_GET()
+
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+        if self.path != '/api/guestbook':
+            return self.send_error(404)
+        e = {'n': b['n'].strip()[:30] or 'Anonym', 't': b['t'].strip()[:200], 'd': int(time.time() * 1000)}
+        old = guests()
+        with open(GUESTS, 'w', encoding='utf8') as f:
+            json.dump([e] + old, f, ensure_ascii=False)
+        self.reply(e, 201)
+
     def send_head(self):
         self.left = None
         m = re.match(r'bytes=(\d+)-(\d*)$', self.headers.get('Range', ''))

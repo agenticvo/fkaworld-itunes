@@ -1,5 +1,6 @@
 {
   "cleanUrls": false,
+  "regions": ["fra1"],
   "headers": [
     { "source": "/(audio|covers|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
   ]
