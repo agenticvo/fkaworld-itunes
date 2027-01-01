@@ -10,3 +10,4 @@ CLAUDE.local.md
 .env*
 .guestbook-local.json
 /*.mp3
+audio/ipod-classic/

@@ -57,16 +57,17 @@ const RELEASES=[
  /* easter eggs at the very bottom: just files, so the title is the file name and what is not known stays empty (VO).
     The last one is their first track */
  ['','','','schuss-demo',[['Schuss Demo (152kbit_Opus).ogg','3:22']],''],
+ ['','','','005',[['005.mp3','3:39']],''],
  ['','',2015,'unreleased',[['LEAM ISCH AUES.mp3','4:36']],'']];
-/* releases with MP3s in audio/music/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
-const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','kes-beides','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo'];
+/* releases with MP3s in audio/music/<cover>/01.mp3, 02.mp3, ... (CUMPILATION in audio/ipod-classic/, VO). Songs of all others link to Bandcamp */
+const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','kes-beides','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo','005'];
 /* of those, the ones that are .ogg instead of .mp3 */
 const OGG=['schuss-demo'];
 /* singles that play the album's file: cover slug of the single -> file */
 const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02','wrung-leann-2000':'omamyuayab-od/03','reder':'omamyuayab-od/02'};
 const tracks=[];
 RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],rel)=>songs.forEach(([name,time,slug],i)=>tracks.push({id:tracks.length+1,rel,n:i+1,name,time,sec:time.split(':').reduce((a,b)=>a*60+ +b,0),artist,album,year,genre,cover:`covers/${cover}.jpg`,url:slug?`${base}/track/${slug}`:base,single:songs.length==1&&album!=''||album=='Weni Zit Ha',on:true,
- file:AUDIO.includes(cover)?`audio/music/${cover}/${String(i+1).padStart(2,'0')}.${OGG.includes(cover)?'ogg':'mp3'}`:SAME[cover]?`audio/music/${SAME[cover]}.mp3`:''})));
+ file:AUDIO.includes(cover)?`audio/${cover=='cumpilation'?'ipod-classic':'music'}/${cover}/${String(i+1).padStart(2,'0')}.${OGG.includes(cover)?'ogg':'mp3'}`:SAME[cover]?`audio/music/${SAME[cover]}.mp3`:''})));
 /* song links (VO): fka.world/#/gloub-nid-aus/phone-off, singles fka.world/#/single/phone-off. Never numbered:
    a title may exist only once per album, and only once among the singles */
 const plain=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -96,6 +97,14 @@ const PODCASTS=[
   file:'https://cdn.stationista.com/8f/6014d732f7de451acb148a8f/audio/f6/638d1be58054fa368b283bf6/01a3a52eb197598288e0a136ed241928.mp3',
   cover:'https://cdn.stationista.com/8f/6014d732f7de451acb148a8f/images/83/638d308d61f67b7bb4247c83/ep/634d21e9ea8b4d1b057404b9_feed.jpg'}].filter(p=>!p.hide);
 PODCASTS.forEach((p,i)=>tracks.push({...p,id:tracks.length+1,rel:RELEASES.length+i,n:i+1,sec:p.time.split(':').reduce((a,b)=>a*60+ +b,0),artist:'',year:+p.date.slice(0,4),genre:'Podcast',single:false,pod:true,on:true,slug:plain(p.album)+'/'+plain(p.name)}));
+/* Music by others, only on the iPod Classic (VO): never in Musik, its shuffle or FKA Radio. Files: audio/ipod-classic/<album>/<artist> - <song>.mp3, cover Folder.jpg.
+   Only on the local test server for now: the files are not uploaded (.vercelignore), fka.world must not list songs it cannot play.
+   [album, year, genre, [[track number of the CD, song, artist, length], ...], kbit/s, folder if it is not called like the album]. A colon is left out in file names */
+const IPOD=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?[
+ ['Need For Speed Porsche',2000,'Electronic',[[1,'Rezidue','Morphadron','2:27'],[2,'Activator','Morphadron','2:28'],[3,'Aquadelic','Captain Ginger','1:00'],[4,'Champion','Cypher','1:05'],[5,'Dr. Know','Morphadron','2:32'],[6,'Let the Music Move You','Morphadron','2:19'],[7,'Choose Your Enemy','Cypher','2:21'],[8,'Injector','Cypher','2:42'],[9,'Loser','Morphadron','1:00'],[10,'Aircon','Cypher','2:30'],[11,'Gimme the Power','Morphadron','0:53'],[12,'Orion','Cypher','2:38'],[13,'Psychonaught','Captain Ginger','2:34'],[14,'Sentient','Cypher','2:46'],[15,'Rock This Place','Morphadron','2:21'],[16,'Sub Zero','Cypher','1:01'],[17,'The UK Sound','Morphadron','2:06'],[18,'MetroGnome','Captain Ginger','2:29'],[19,'Warm Storage','Morphadron','1:08'],[21,'Hack the Planet','Morphadron','0:53'],[22,'Twin','Cypher','2:18'],[24,'Funky Phreakout','Morphadron','2:34'],[25,'R U Ready','Morphadron','2:37'],[26,'The Moebius','Morphadron','3:06']],128],
+ ['Need For Speed III: Hot Pursuit',1998,'Soundtrack',[[1,'Need For Speed III: Hot Pursuit Intro','Traz Damji','1:25'],[2,'Little Sweaty Sow','Saki Kaskas','9:17'],[3,'Hydrus 606','Rom Di Prisco','4:59'],[4,'Snorkeling Cactus Weasels','Matt Ragan','6:46'],[5,'Cetus 808','Rom Di Prisco','7:14'],[6,'Rear Flutterblast #19','Matt Ragan','6:35'],[7,'Aquila 303','Rom Di Prisco','7:56'],[8,'Snow Bags','Matt Ragan','8:08'],[9,'Knossos','Saki Kaskas','8:00'],[10,'Flimsy','Saki Kaskas','8:47'],[11,'Warped','Alistair Hirst','6:18'],[12,'Romulus 3','Rom Di Prisco','3:20'],[13,'Whipped','Alistair Hirst','1:08'],[14,'Whacked','Alistair Hirst','1:20'],[15,'Triton','Rom Di Prisco','0:55'],[16,'Pi','Rom Di Prisco','1:00'],[17,'Minotaur','Rom Di Prisco','0:42'],[18,'Monster','Crispin Hands','2:49'],[19,'Sirius 909','Rom Di Prisco','2:47'],[20,'Demo 1','Rom Di Prisco','0:30'],[21,'Demo 2','Need For Speed III','0:31'],[22,'Demo 3','Rom Di Prisco','0:32'],[23,'Demo 4','Need For Speed III','0:30']],320,'Need For Speed III - Hot Pursuit Soundtrack']]:[];
+IPOD.forEach(([album,year,genre,songs,kbps,folder=album],i)=>songs.forEach(([n,name,artist,time])=>{const sec=time.split(':').reduce((a,b)=>a*60+ +b,0),dir=`audio/ipod-classic/${folder}/`;
+ tracks.push({id:tracks.length+1,rel:RELEASES.length+PODCASTS.length+i,n,name,time,sec,mb:sec*kbps/8000,artist,by:'Verschiedene Interpreten',album,year,genre,cover:dir+'Folder.jpg',url:'',file:dir+encodeURIComponent(`${artist} - ${name.replace(':','')}.mp3`),single:false,home:'classic',on:true,slug:plain(album)+'/'+plain(name)})}));
 const relOf=t=>RELEASES.findIndex(r=>r[0]==t);
 const LINKS=[
  ['Spotify','https://open.spotify.com/artist/0cov2eK8LSsUSYS1qZYFkT','lspot'],
@@ -121,7 +130,7 @@ const SIDE=[
  {h:'WIEDERGABELISTEN',hide:1,fold:1,open:1,items:[['cypher','Cypher23','note'],['fr2','FKA Radio 2','note'],['fr1','FKA Radio','note'],['oma','Only Making Art Makes You Unfunny And Your Art Bad','note'],['waud','WAUD','note'],['cump','CUMPILATION','note'],['singles','Singles','note']]}];
 /* these artists are only on an iPod, not in Musik and so not in its shuffle either (VO). homeOf: where a song is found */
 const PODS={'DONNIE DARKSOME':'touch','AL¥X VANCE BITCH':'classic'};
-const homeOf=t=>t.pod?'pod':PODS[t.artist]||'music';
+const homeOf=t=>t.pod?'pod':t.home||PODS[t.artist]||'music';
 /* what each sidebar item shows; anything not listed is empty */
 /* FKA Radio: how many times a song plays per round (VO). The jingles and ads 3 times: everything from FKA Radio and the Yangboy$ features on FKA Radio 2.
    Exceptions by title in TIMES, all other songs once. HITS = singles that play more often; the same song on the album comes on top (PHONE OFF: 2 + 1 = 3) */

@@ -28,7 +28,7 @@ const keepOff=()=>put('off',tracks.filter(t=>!t.on).map(key)),keepShut=()=>put('
 
 /* ---------- PLAYLISTS ---------- */
 /* the visitor's own playlists, kept in their browser: {id, name, t: song keys in order}. A key is cover slug / track number */
-const key=t=>t.pod?'pod/'+t.slug:t.cover.slice(7,-4)+'/'+t.n;
+const key=t=>t.pod?'pod/'+t.slug:t.home?'ipod/'+t.slug:t.cover.slice(7,-4)+'/'+t.n;
 const readLists=()=>{const l=got('playlists');return Array.isArray(l)?l.filter(l=>l?.id&&Array.isArray(l.t)):[]};
 let lists=readLists(),edit=null;
 const keep=()=>put('playlists',lists);
@@ -78,7 +78,7 @@ function list(){const R=src=='radio'||isNar();$('rsub').textContent=isNar()&&onA
  const V=view(),b=$('body'),y=b.scrollTop,nar=isNar();
  let h='',used=0;
  if(albums&&V.length){for(let i=0;i<V.length;){let j=i;while(V[j]?.rel==V[i].rel)j++;const g=V.slice(i,j),t=g[0],n=Math.max(g.length,Math.ceil((W.cover+11)/14));used+=n;
-   h+=`<div class="g" role="group" aria-label="${esc(t.album)}"><div class="cv"><div><img src="${t.cover}" alt="" loading="lazy" draggable="false"><b title="${esc(t.album)}">${esc(t.album)}</b><span>${esc(t.artist)}</span></div></div><div>${g.map(row).join('')}${blank(n-g.length)}</div></div>`;i=j}}
+   h+=`<div class="g" role="group" aria-label="${esc(t.album)}"><div class="cv"><div><img src="${t.cover}" alt="" loading="lazy" draggable="false"><b title="${esc(t.album)}">${esc(t.album)}</b><span>${esc(t.by||t.artist)}</span></div></div><div>${g.map(row).join('')}${blank(n-g.length)}</div></div>`;i=j}}
  else{h=V.map(row).join('');used=V.length}
  rowsUsed=used;h+=rest();
  b.innerHTML=h+(V.length||!$('q').value?'':'<div id="none">Keine Titel gefunden</div>');
@@ -96,7 +96,7 @@ function flowBuild(V){const seen=new Set,h=$('flow').clientHeight;if(!h)return;
  if(fresh){cf.key=key;$('covers').innerHTML=cf.a.map((t,i)=>`<div class="cw" data-c="${i}"><img src="${t.cover}" alt="${esc(t.album)}" draggable="false"><img src="${t.cover}" alt="" draggable="false"></div>`).join('')}
  const i=cf.a.findIndex(t=>t.rel==sel?.rel);cf.t=i>=0?i:fresh?0:Math.min(cf.t,Math.max(0,n));if(fresh)cf.p=cf.t;
  $('fbar').max=Math.max(0,n);$('fbar').hidden=n<1;flowText();flowRun()}
-function flowText(){const t=cf.a[cf.t];$('ft').firstChild.textContent=t?.album||'';$('ft').lastChild.textContent=t?.artist||'';$('fbar').value=cf.t}
+function flowText(){const t=cf.a[cf.t];$('ft').firstChild.textContent=t?.album||'';$('ft').lastChild.textContent=t?.by||t?.artist||'';$('fbar').value=cf.t}
 function flowDraw(){const c=cf.c;[...$('covers').children].forEach((e,i)=>{const d=i-cf.p,m=Math.abs(d);
  if(m>9){e.style.display='none';return}
  const a=Math.max(-1,Math.min(1,d));e.style.display='';e.style.zIndex=100-Math.round(m*10);
@@ -171,7 +171,7 @@ const address=t=>history.replaceState(history.state,'',link(t));
 function load(t){play=t?{t}:null;if(t)sel=t;
  if(t?.file)au.src=t.file;else{au.removeAttribute('src');au.load()}
  address(t);
- if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist||t.album,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,...t.pod?{}:{sizes:'480x480',type:'image/jpeg'}}]}):null}
+ if('mediaSession'in navigator)navigator.mediaSession.metadata=t?.file?new MediaMetadata({title:t.name,artist:t.artist||t.album,album:t.album,artwork:[{src:new URL(t.cover,document.baseURI).href,...t.pod||t.home?{}:{sizes:'480x480',type:'image/jpeg'}}]}):null}
 const go2=()=>au.play().catch(()=>lcd());
 /* a song chosen by hand starts a new shuffle round */
 function start(t,inDeck,how){if(!t)return;if(!inDeck){deckKey='';onAir=false}load(t);if(t.file)go2();refresh();see(t,how)}

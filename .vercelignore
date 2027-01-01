@@ -14,3 +14,5 @@ audio/README.txt
 promo
 audio/podcasts/aight-on-air.mp3
 audio/podcasts/original
+audio/ipod-classic/*
+!audio/ipod-classic/cumpilation
