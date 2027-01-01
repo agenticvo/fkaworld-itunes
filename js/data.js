@@ -100,6 +100,6 @@ const homeOf=t=>PODS[t.artist]||'music';
 /* FKA Radio: how many times a song plays per round (VO). The jingles and ads 3 times: everything from FKA Radio and the Yangboy$ features on FKA Radio 2.
    Exceptions by title in TIMES, all other songs once. HITS = singles that play more often; the same song on the album comes on top (PHONE OFF: 2 + 1 = 3) */
 const TIMES={'Rich (Feat. Jonny Bunko)':1,'Mon Nom (Feat. Frère JJJ)':2,'2602':2};
-const HITS={'PHONE OFF':2};
+const HITS={'PHONE OFF':2,'Älü':3,'Kes Beides (Feat. Milena Patagônia)':2,'nice gsi bro (REMIX)':2,'nice gsi bro':2,'instaworld':2,'mis läbe isch so geil':2};
 const times=t=>t.single&&HITS[t.name]||(t.rel==relOf('FKA Radio')?TIMES[t.name]??3:t.rel==relOf('FKA Radio 2')&&t.name.includes('Yangboy$')?3:1);
 const SHOW={music:t=>homeOf(t)=='music',touch:t=>homeOf(t)=='touch',classic:t=>homeOf(t)=='classic',cd:t=>t.rel==relOf('GLOUB NID AUS'),fr1:t=>t.rel==relOf('FKA Radio'),oma:t=>t.rel==relOf('Only Making Art Makes You Unfunny And Your Art Bad'),fr2:t=>t.rel==relOf('FKA Radio 2'),cypher:t=>t.rel==relOf('Cypher23'),waud:t=>t.rel==relOf('WAUD'),cump:t=>t.rel==relOf('CUMPILATION'),singles:t=>t.single};

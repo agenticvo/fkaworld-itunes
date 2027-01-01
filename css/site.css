@@ -113,13 +113,16 @@ button.it span:not(:last-child){margin-right:-2px}button.it[aria-current=true] s
 /* --gb = height of the guestbook, pulled by its title bar (#grz, VO). At least one entry and the radio button always stay visible;
    without enough room the logo slides out at the top */
 #radio{container-type:size;position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) clamp(66px,var(--gb,33.33%),calc(100% - 33px))}
+/* --u = 1 px in the window's normal size; logo, title, line and button grow with a larger window, the guestbook does not (VO) */
+#rtop{--u:clamp(1px,min(100cqw/489,100cqh/334),1.7px)}.nar #rtop{--u:1px}
 #rtop>*{flex:none}#rtop>:first-child{margin-top:auto}#rtop>:last-child{margin-bottom:auto}
 #rtop{padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fff 20%,#e6eaf3 75%,#d3d9e7)}
-#yb{width:92px;height:51px}
+#yb{width:calc(92*var(--u));height:calc(51*var(--u))}
 #tape{display:none}
-#rtop b{margin-top:10px;font-size:14px;line-height:18px;font-weight:700;color:#4b5872}
-#radio p{margin:1px 0 14px;color:#6b7588}
+#rtop b{margin-top:calc(10*var(--u));font-size:calc(14*var(--u));line-height:calc(18*var(--u));font-weight:700;color:#4b5872}
+#radio p{margin:var(--u) 0 calc(14*var(--u));font-size:calc(10*var(--u));line-height:calc(13*var(--u));color:#6b7588}
 #radio button{height:21px;padding:0 16px 1px;border:1px solid #6d7178;border-radius:11px;color:#222;background:linear-gradient(#fdfdfd,#e9ebee 48%,#cfd3d9 52%,#e6e9ee);box-shadow:0 1px 1px #0003,inset 0 1px #fff}
+#radio #air{height:calc(21*var(--u));padding:0 calc(16*var(--u)) 1px;border-radius:calc(11*var(--u));font-size:calc(10*var(--u))}
 #radio button:active{background:linear-gradient(#b9bfc9,#d3d7de);box-shadow:inset 0 1px 2px #0004}
 /* guestbook: looks like the song list, title bar like its header */
 /* Bunkosoft ad on the right side of the guestbook, in its middle at the normal height; it stays there when the guestbook is pulled (VO) */
