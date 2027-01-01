@@ -58,7 +58,7 @@ const RELEASES=[
     The last one is their first track */
  ['','','','schuss-demo',[['Schuss Demo (152kbit_Opus).ogg','3:22']],''],
  ['','',2015,'unreleased',[['LEAM ISCH AUES.mp3','4:36']],'']];
-/* releases with MP3s in audio/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
+/* releases with MP3s in audio/music/<cover>/01.mp3, 02.mp3, ... Songs of all others link to Bandcamp */
 const AUDIO=['gloub-nid-aus','fka-radio-2','no-fear','das-isch-baern','gang-nuem-ga-chlaue','cypher23','nice-gsi-bro-remix','nice-gsi-bro','instaworld','mis-laebe-isch-so-geil','tiptop','bitte','meteo','kes-beides','aelue','mir-si-drunn','fka-radio','du-bisch','alei','easy-gedanke','omamyuayab-od','only-making-art','weni-zit-ha','waud','cumpilation','unreleased','schuss-demo'];
 /* of those, the ones that are .ogg instead of .mp3 */
 const OGG=['schuss-demo'];
@@ -66,12 +66,13 @@ const OGG=['schuss-demo'];
 const SAME={'phone-off':'gloub-nid-aus/05','famous':'gloub-nid-aus/04','verrueckt':'gloub-nid-aus/03','gaeud-isch-aus':'gloub-nid-aus/02','wrung-leann-2000':'omamyuayab-od/03','reder':'omamyuayab-od/02'};
 const tracks=[];
 RELEASES.forEach(([album,artist,year,cover,songs,genre='Hip-Hop/Rap',base=BC],rel)=>songs.forEach(([name,time,slug],i)=>tracks.push({id:tracks.length+1,rel,n:i+1,name,time,sec:time.split(':').reduce((a,b)=>a*60+ +b,0),artist,album,year,genre,cover:`covers/${cover}.jpg`,url:slug?`${base}/track/${slug}`:base,single:songs.length==1&&album!=''||album=='Weni Zit Ha',on:true,
- file:AUDIO.includes(cover)?`audio/${cover}/${String(i+1).padStart(2,'0')}.${OGG.includes(cover)?'ogg':'mp3'}`:SAME[cover]?`audio/${SAME[cover]}.mp3`:''})));
+ file:AUDIO.includes(cover)?`audio/music/${cover}/${String(i+1).padStart(2,'0')}.${OGG.includes(cover)?'ogg':'mp3'}`:SAME[cover]?`audio/music/${SAME[cover]}.mp3`:''})));
 /* song links (VO): fka.world/#/gloub-nid-aus/phone-off, singles fka.world/#/single/phone-off. Never numbered:
    a title may exist only once per album, and only once among the singles */
 const plain=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/¥/g,'y').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 tracks.forEach(t=>t.slug=(t.single?'single/':t.album&&plain(t.album)+'/')+plain(t.name.replace(/\.(mp3|ogg)$/,'')));
-/* Podcasts with VO as a guest, newest first. The audio file comes straight from the podcast's own host (address from its RSS feed), nothing is stored here.
+/* Podcasts with VO as a guest, newest first. The audio file comes straight from the podcast's own host (address from its RSS feed).
+   Only HipHop ir Aareschloufe has no open file there: it is our own copy in audio/podcasts/.
    hide:1 leaves an episode out everywhere; delete it to bring the episode back. No file = only the link to the episode. mb = size of the file, from = where the link leads.
    They are tracks like the songs (pod:true), but only on the page Podcasts: not in Musik, its shuffle or FKA Radio */
 const PODCASTS=[
@@ -83,8 +84,8 @@ const PODCASTS=[
   url:'https://soundcloud.com/user-850740353/dialaeck-du-mir_mittwoch-28',
   file:'https://feeds.soundcloud.com/stream/2273695643-user-850740353-dialaeck-du-mir_mittwoch-28.mp3',
   cover:'https://i1.sndcdn.com/artworks-Nrfn403wCeQfX4f5-Z7b6FQ-t500x500.jpg'},
- {name:'HipHop ir Aareschloufe #20 (Mit VO)',album:'HipHop ir Aareschloufe',date:'2025-11-24',time:'1:00:00',mb:0,from:'Spotify',
-  url:'https://open.spotify.com/episode/6iUdipAgpsdmRkByGh4h1k',file:'',
+ {name:'HipHop ir Aareschloufe #20 (Mit VO)',album:'HipHop ir Aareschloufe',date:'2025-11-24',time:'1:00:00',mb:87,from:'Spotify',
+  url:'https://open.spotify.com/episode/6iUdipAgpsdmRkByGh4h1k',file:'audio/podcasts/hiphop-ir-aareschloufe.m4a',
   cover:'https://image-cdn-ak.spotifycdn.com/image/ab67656300005f1ffb24e69164230aba092f8a79'},
  {name:'VO - Aight On Air mit Otis (Staffel 1 Folge 3)',album:'Aight On Air',date:'2023-03-22',time:'59:48',mb:51,from:'Podigee',
   url:'https://aightonair.podigee.io/3-new-episode',

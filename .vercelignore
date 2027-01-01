@@ -11,3 +11,6 @@ audio/README.txt
 .env*
 .guestbook-local.json
 /*.mp3
+promo
+audio/podcasts/aight-on-air.mp3
+audio/podcasts/original

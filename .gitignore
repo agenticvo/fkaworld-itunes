@@ -1,5 +1,6 @@
 audio/**/*.mp3
 audio/**/*.ogg
+audio/**/*.m4a
 .DS_Store
 Thumbs.db
 CLAUDE.local.md
