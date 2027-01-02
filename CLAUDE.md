@@ -77,7 +77,7 @@ The address changes when a song starts, the tab title shows the song only while 
 
 ## Audio
 - Path of the music: `audio/music/<cover-slug>/<two-digit track number>.mp3`, e.g. `audio/music/gloub-nid-aus/05.mp3`
-- `audio/ipod-classic/` holds everything of the iPod Classic (VO): `cumpilation/` and music by others, one folder per album (`IPOD` in `data.js`, real track numbers, cover `Folder.jpg`). So far the soundtracks "Need For Speed Porsche" and "Need For Speed III: Hot Pursuit": they show on the local test server only and are not uploaded (`.vercelignore` blocks the whole folder except `cumpilation/`), because there is no permission to publish them. Neither in Musik, its shuffle nor FKA Radio.
+- `audio/ipod-classic/cumpilation/` holds the songs of the iPod Classic (VO). Two Need For Speed soundtracks were there for a short time and were removed again: no permission to publish them (VO). `.vercelignore` blocks every other folder in `audio/ipod-classic/`, so music by others never goes online by accident.
 - `audio/radio/` is for single jingles that VO uploads only for FKA Radio; they must not appear in Musik. Still empty: when the first ones arrive, they need a list in `data.js` and a place in `airRound`.
 - To add a release: put in the files, then add its cover slug to `AUDIO` in `data.js`. All its tracks must be there.
 - The four singles from GLOUB NID AUS play the album files (`SAME` in `data.js`, VO's decision). So do the 2016 singles Reder and Wrung Leann 2000: they use the (od) files and have no cover, `covers/reder.jpg` and `covers/wrung-leann-2000.jpg` are placeholders (VO).
